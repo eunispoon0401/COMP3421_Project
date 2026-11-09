@@ -46,7 +46,7 @@
     <div class="navbar">
         <a href="./home.html">Home</a>
         <a href="./products.html">Product</a>
-        <a href="./about.html">About us</a>
+        <a class="active" href="./about.html">About us</a>
         <a href="./transaction.html">Transaction</a>
         <a href="./cart.html" class="right"><i style="font-size:17px" class="fa">&#xf07a;</i></a>
         <a href="#" class="right" onclick="openLoginModal(event)">Login</a>
@@ -92,8 +92,8 @@
 
           <form id="register-form">
             <div class="form-group">
-              <label for="reg-name">Full Name</label>
-              <input type="text" id="reg-name" required placeholder="Jane Doe">
+              <label for="reg-name">Name</label>
+              <input type="text" id="reg-name" required placeholder="Chan Tai Man">
             </div>
             <div class="form-group">
               <label for="reg-email">Email Address</label>
@@ -103,7 +103,16 @@
               <label for="reg-password">Password</label>
               <input type="password" id="reg-password" required placeholder="••••••••">
             </div>
+            <div class="form-group">
+              <label for="reg-role">Role</label>
+              <select id="reg-role" required>
+                <option value="">Select Role</option>
+                <option value="customer">Customer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
             <button type="submit" class="btn-submit">Create Account</button>
+            
           </form>
 
           <!-- Toggle back to Login -->
