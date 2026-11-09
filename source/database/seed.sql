@@ -1,4 +1,6 @@
-INSERT INTO User (user_id, user_name, email, password,admin) VALUES
+-- U0000001 and U0000004 are admin
+
+INSERT INTO Users (user_id, user_name, email, password,admin) VALUES
 ('U0000001', 'Love Pet', 'lovepet1010@gmail.com', '$2b$10$Z0QPMINZEZ1YFTKMKtQQ5uDhSPD.aC5EsLJFqS8dqJwrYbRhKfL0.', 1),
 ('U0000002', 'Mary', 'marym030811@gmail.com', '$2b$10$9tL5fyWs1EoIOGZQyiMatuBQLIE9B4TEBg1ZoVpx7Zkyalx/PjxsK', 0),
 ('U0000003', 'Chris Wong', 'chriswong0826@gmail.com', '$2b$10$cRepF7toD2hFD8ZtRJ6Yx.3yuuN.VDe/G2LJ5A40bTHRrHGoju5zG', 0),
@@ -24,9 +26,9 @@ INSERT INTO Trans (trans_id, user_id, total_price, trans_time, status) VALUES
 ('T0000001', 'U0000002', 886.0, '2026-11-05 10:33:20', 0),
 ('T0000002', 'U0000005', 1127.5, '2026-11-09 23:01:47', 1);
 
-INSERT INTO Item (item_id, trans_id, product_id, quantity, unit_price) VALUES
-('I0000001', 'T0000001', 'P0000003', 3, 250.0),
-('I0000002', 'T0000001', 'P0000004', 2, 68.0),
-('I0000003', 'T0000002', 'P0000005', 1, 530.5),
-('I0000004', 'T0000002', 'P0000006', 2, 199.0),
-('I0000005', 'T0000002', 'P0000002', 1, 199.0);
+INSERT INTO Item (trans_id, product_id, quantity, unit_price) VALUES
+('T0000001', 'P0000003', 3, 250.0),
+('T0000001', 'P0000004', 2, 68.0),
+('T0000002', 'P0000005', 1, 530.5),
+('T0000002', 'P0000006', 2, 199.0),
+('T0000002', 'P0000002', 1, 199.0);

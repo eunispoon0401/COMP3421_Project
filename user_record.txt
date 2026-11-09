@@ -1,0 +1,6 @@
+INSERT INTO User (user_id, user_name, email, password,admin) VALUES
+("U0000001", "Love Pet", "lovepet1010@gmail.com", "LovePet1010", 1),
+("U0000002", "Mary", "marym030811@gmail.com", "Mary030811", 0),
+("U0000003", "Chris Wong", "chriswong0826@gmail.com", "11111111", 0),
+("U0000004", "ePet Shop", "ePetShop@gmail.com", "ePetShop001", 1),
+("U0000005", "Bot", "bot001@gmail.com", "0000", 0);
