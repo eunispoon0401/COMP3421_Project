@@ -1,6 +1,5 @@
-
 /*recommand product*/
-.recommand-product {
+.recommend-product {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -9,12 +8,36 @@
     margin-top: 20px;
 }
 
-.recommand-product h2 {
+.recommend-product h2 {
     width: 100%;
     text-align: center;
     color: #cd7d01;
     margin-bottom: 20px;
 }
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.product-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.product-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
 
 /*catagory*/
 .Catagory {

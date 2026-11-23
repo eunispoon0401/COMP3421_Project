@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Personal Information - PawShop</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/pawshop/css/menu.css">
+  <link rel="stylesheet" href="/pawshop/css/login.css">
+  <link rel="stylesheet" href="/pawshop/css/profile.css">
+  <script src="/pawshop/js/login.js" defer></script>
+  <script src="/pawshop/js/profile.js" defer></script>
+</head>
+<body>
+  <div class="header">
+    <h1><a href="./home.html">🐾 PawShop</a></h1>
+  </div>
+
+  <!-- Hidden checkbox to control the menu toggle state -->
+  <input type="checkbox" id="menu-toggle" class="menu-toggle-checkbox">
+
+  <!-- Hamburger Icon -->
+  <label for="menu-toggle" class="hamburger-btn" aria-label="Toggle Menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </label>
+
+  <!-- Slide-out Side Menu -->
+  <nav class="side-menu">
+    <ul class="side-menu-links">
+      <li><a href="./home.html">Home</a></li>
+      <li><a href="./products.html">Products</a></li>
+      <li><a href="./about.html">About us</a></li>
+      <li><a href="./transaction.html">Transaction</a></li>
+      <li><a href="#" onclick="openLoginModal(event)">Login</a></li>
+      <li><a href="./cart.html">Cart</a></li>
+    </ul>
+  </nav>
+
+  <!-- Overlay -->
+  <label for="menu-toggle" class="menu-overlay"></label>
+
+  <div class="navbar">
+    <a href="./home.html">Home</a>
+    <a href="./products.html">Product</a>
+    <a href="./about.html">About us</a>
+    <a href="./transaction.html">Transaction</a>
+    <a href="./cart.html" class="right"><i style="font-size:17px" class="fa">&#xf07a;</i></a>
+    <a href="#" class="right" id="nav-login-btn" onclick="openLoginModal(event)">Login</a>
+
+    <!-- User Dropdown -->
+    <div class="user-dropdown right" id="nav-user-profile" style="display: none;">
+      <button type="button" class="user-dropdown-btn" id="nav-username">Hi, User</button>
+      <div class="user-dropdown-content">
+        <a href="./profile.html" class="active">Personal Information</a>
+        <a href="#" onclick="logoutUser(event)">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-content">
+      <button type="button" class="modal-close" onclick="closeLoginModal()">&times;</button>
+
+      <div id="login-container" class="auth-view-container">
+        <div class="auth-header">
+          <h2>🐾 PawShop Login</h2>
+          <p>Please enter your credentials to continue.</p>
+        </div>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="user@example.com">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn-submit">Login</button>
+        </form>
+        <div class="auth-footer">
+          <p>Don't have an account? <a href="#" onclick="switchAuthView('register')">Sign up</a></p>
+        </div>
+      </div>
+
+      <div id="register-container" class="auth-view-container" style="display: none;">
+        <div class="auth-header">
+          <h2>🐾 PawShop Sign Up</h2>
+          <p>Create a new account to start shopping.</p>
+        </div>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="reg-name">Name</label>
+            <input type="text" id="reg-name" required placeholder="Chan Tai Man">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="user@example.com">
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" required placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label for="reg-role">Role</label>
+            <select id="reg-role" required>
+              <option value="">Select Role</option>
+              <option value="customer">Customer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-submit">Create Account</button>
+        </form>
+        <div class="auth-footer">
+          <p>Already have an account? <a href="#" onclick="switchAuthView('login')">Login</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal Information Section -->
+  <div class="profile-container">
+    <h2>Personal Information</h2>
+    <div class="profile-row">
+      <span class="profile-label">User ID:</span>
+      <span class="profile-value" id="profile-user-id">-</span>
+    </div>
+    <div class="profile-row">
+      <span class="profile-label">Name:</span>
+      <span class="profile-value" id="profile-user-name">-</span>
+    </div>
+    <div class="profile-row">
+      <span class="profile-label">Email:</span>
+      <span class="profile-value" id="profile-email">-</span>
+    </div>
+    <div class="profile-row">
+      <span class="profile-label">Account Type:</span>
+      <span class="profile-value" id="profile-role">-</span>
+    </div>
+  </div>
+</body>
+</html>
