@@ -1,0 +1,236 @@
+const FALLBACK_PRODUCT_IMAGE =
+    'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=800&auto=format&fit=crop';
+
+const MIN_PRICE_LIMIT = 0;
+const MAX_PRICE_LIMIT = 9999;
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupFilters();
+    initPriceRangeSlider();
+    loadProducts(); // Initial load
+});
+
+function setupFilters() {
+    const form = document.querySelector('.search-container form');
+    const categorySelect = document.querySelector('.search-container select[name="category"]');
+
+    // 1. Text Search: Waits for Submit (Enter or Magnifying Glass)
+    if (form) {
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            loadProducts();
+        });
+    }
+
+    // 2. Category: Instantly searches on change
+    if (categorySelect) {
+        categorySelect.addEventListener('change', () => {
+            loadProducts();
+        });
+    }
+}
+
+function initPriceRangeSlider() {
+    const minInput = document.getElementById('min-price');
+    const maxInput = document.getElementById('max-price');
+    const minSlider = document.getElementById('min');
+    const maxSlider = document.getElementById('max');
+    const rangeHighlight = document.querySelector('.range-slider .range');
+
+    if (!minSlider || !maxSlider) return;
+
+    minSlider.min = MIN_PRICE_LIMIT;
+    minSlider.max = MAX_PRICE_LIMIT;
+    maxSlider.min = MIN_PRICE_LIMIT;
+    maxSlider.max = MAX_PRICE_LIMIT;
+
+    function updateVisualTrack(minVal, maxVal) {
+        if (!rangeHighlight) return;
+        const span = MAX_PRICE_LIMIT - MIN_PRICE_LIMIT || 1;
+        const leftPercent = ((minVal - MIN_PRICE_LIMIT) / span) * 100;
+        const rightPercent = ((maxVal - MIN_PRICE_LIMIT) / span) * 100;
+
+        rangeHighlight.style.left = `${leftPercent}%`;
+        rangeHighlight.style.width = `${Math.max(0, rightPercent - leftPercent)}%`;
+    }
+
+    // Handle dragging the sliders
+    function handleSliderChange() {
+        let minVal = Number(minSlider.value);
+        let maxVal = Number(maxSlider.value);
+
+        if (minVal > maxVal) {
+            if (document.activeElement === minSlider) {
+                maxVal = minVal;
+                maxSlider.value = maxVal;
+            } else {
+                minVal = maxVal;
+                minSlider.value = minVal;
+            }
+        }
+
+        if (minInput) minInput.value = minVal;
+        if (maxInput) maxInput.value = maxVal;
+        updateVisualTrack(minVal, maxVal);
+
+        // Instantly search when dragging stops (using 'change' event below)
+    }
+
+    // Handle typing numbers manually
+    function handleNumberChange() {
+        let minVal = minInput ? Number(minInput.value) : MIN_PRICE_LIMIT;
+        let maxVal = maxInput ? Number(maxInput.value) : MAX_PRICE_LIMIT;
+
+        if (Number.isNaN(minVal)) minVal = MIN_PRICE_LIMIT;
+        if (Number.isNaN(maxVal)) maxVal = MAX_PRICE_LIMIT;
+
+        minVal = Math.max(MIN_PRICE_LIMIT, Math.min(MAX_PRICE_LIMIT, minVal));
+        maxVal = Math.max(MIN_PRICE_LIMIT, Math.min(MAX_PRICE_LIMIT, maxVal));
+
+        if (minVal > maxVal) maxVal = minVal;
+
+        minSlider.value = minVal;
+        maxSlider.value = maxVal;
+        if (minInput) minInput.value = minVal;
+        if (maxInput) maxInput.value = maxVal;
+
+        updateVisualTrack(minVal, maxVal);
+        loadProducts(); // Instantly search when typing numbers
+    }
+
+    // Visual updates while sliding
+    minSlider.addEventListener('input', handleSliderChange);
+    maxSlider.addEventListener('input', handleSliderChange);
+
+    // Trigger search when user lets go of the slider OR finishes typing
+    minSlider.addEventListener('change', loadProducts);
+    maxSlider.addEventListener('change', loadProducts);
+    if (minInput) minInput.addEventListener('change', handleNumberChange);
+    if (maxInput) maxInput.addEventListener('change', handleNumberChange);
+
+    const initialMin = minInput ? Number(minInput.value) || MIN_PRICE_LIMIT : MIN_PRICE_LIMIT;
+    const initialMax = maxInput ? Number(maxInput.value) || MAX_PRICE_LIMIT : MAX_PRICE_LIMIT;
+    minSlider.value = initialMin;
+    maxSlider.value = initialMax;
+    updateVisualTrack(initialMin, initialMax);
+}
+
+async function loadProducts() {
+    const grid = document.getElementById('products-grid');
+    if (!grid) return;
+
+    const search = document.querySelector('.search-container input[name="search"]')?.value.trim() || '';
+    const category = document.querySelector('.search-container select[name="category"]')?.value || '';
+    const minPrice = document.getElementById('min-price')?.value ?? MIN_PRICE_LIMIT;
+    const maxPrice = document.getElementById('max-price')?.value ?? MAX_PRICE_LIMIT;
+
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (category) params.set('category', category);
+    if (minPrice !== '') params.set('minPrice', minPrice);
+    if (maxPrice !== '') params.set('maxPrice', maxPrice);
+
+    const queryString = params.toString();
+    const url = queryString ? `/pawshop/api/products?${queryString}` : '/pawshop/api/products';
+
+    try {
+        const response = await fetch(url);
+        const products = await response.json();
+
+        if (!response.ok || !Array.isArray(products) || products.length === 0) {
+            grid.innerHTML = '<p>No matching products found.</p>';
+            return;
+        }
+
+        grid.innerHTML = products
+            .map((product) => {
+                const imgSrc =
+                    product.image_url && product.image_url.trim() !== ''
+                        ? product.image_url
+                        : FALLBACK_PRODUCT_IMAGE;
+
+                return `
+            <div class="product-card" data-product-id="${escapeHtml(product.product_id)}">
+            <img src="${imgSrc}" alt="${escapeHtml(product.product_name)}">
+            <div>
+              <p class="product-category">${escapeHtml(product.category_name || 'General')}</p>
+              <h3>${escapeHtml(product.product_name)}</h3>
+              <p class="product-price">$${Number(product.price).toFixed(1)}</p>
+              <p class="product-stock">In stock: ${Number(product.stock)}</p>
+              <button class="add-to-cart-btn" 
+                      data-id="${product.product_id}" 
+                      data-name="${escapeHtml(product.product_name)}" 
+                      data-price="${product.price}"
+                      data-img="${imgSrc}">
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        `;
+            })
+            .join('');
+    } catch (error) {
+        console.error('Error loading products:', error);
+        grid.innerHTML = '<p>Unable to load products right now.</p>';
+    }
+}
+
+function attachAddToCartListeners() {
+  const buttons = document.querySelectorAll('.add-to-cart-btn');
+  
+  buttons.forEach(button => {
+    button.addEventListener('click', (e) => {
+      // Check if user is logged in (optional, but good practice)
+      const userString = localStorage.getItem('currentUser');
+      if (!userString) {
+        alert('Please login first to add items to your cart.');
+        // Open the login modal if it exists on the page
+        if(typeof openLoginModal === 'function') {
+            openLoginModal(e);
+        }
+        return;
+      }
+
+      // Get product data from the button's data attributes
+      const id = e.target.getAttribute('data-id');
+      const name = e.target.getAttribute('data-name');
+      const price = parseFloat(e.target.getAttribute('data-price'));
+      const img = e.target.getAttribute('data-img');
+
+      addToCart(id, name, price, img);
+    });
+  });
+}
+
+// Helper function to save to localStorage
+function addToCart(id, name, price, img) {
+  // Get existing cart from localStorage or start with an empty array
+  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+  // Check if item is already in cart
+  const existingItem = cart.find(item => item.id === id);
+
+  if (existingItem) {
+    // If it exists, just increase quantity (assuming we don't exceed stock)
+    existingItem.quantity += 1;
+  } else {
+    // If not, add new item with quantity 1
+    cart.push({ id, name, price, img, quantity: 1 });
+  }
+
+  // Save back to localStorage
+  localStorage.setItem('cart', JSON.stringify(cart));
+  
+  // Give user feedback
+  alert(`${name} added to cart!`);
+  
+  // Optional: Update cart icon badge if you want to add that later
+}
+
+
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text ?? '';
+    return div.innerHTML;
+}
