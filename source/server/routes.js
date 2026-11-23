@@ -16,6 +16,25 @@ function genUserId(db) {
   return 'U' + String(nextNum).padStart(7, '0');
 }
 
+function auth(req, res, next) {
+    const user_id = req.body?.user_id;
+    if (!user_id) {
+        return res.status(401).json({ error: 'Must be logged in' });
+    }
+    try {
+        const user = db.prepare('SELECT * FROM Users WHERE user_id = ?').get(user_id);
+        if (!user) {
+            return res.status(401).json({ error: 'Invalid user' });
+        }
+        req.user = user;
+        next();
+    } catch(error) {
+        console.error(error);
+        res.status(500).json({ error: 'Server error during auth' });
+    }
+    
+}
+
 router.get('/health', (req, res) => {
     res.json({ status: 'ok', message: 'Backend is healthy!' });
 });
@@ -72,6 +91,30 @@ router.post('/auth/register', async (req, res) => {
     }
 });
 
+router.post('/transaction', auth,(req, res) => {
+    const user_id = req.user.user_id;
+
+    try {
+        const transaction = db.prepare('SELECT * FROM Trans WHERE user_id = ?').all(user_id);
+        if (transaction.length === 0) {
+            return res.json({ data:[], message:'No transaction record' });
+        }
+        const result = transaction.map( t => {
+            const item = db.prepare(`
+                SELECT i.quantity, i.unit_price, p.product_name, p.image_url 
+                FROM Item i
+                JOIN Product p ON i.product_id = p.product_id
+                WHERE i.trans_id = ?
+                `).all(t.trans_id);
+            return {...t, items: item}
+        })
+
+        res.json({ data: result })
+
+    } catch (error) {
+        res.status(500).json({ error: 'Server error'});
+    }
+});
 
 
 module.exports = router;
