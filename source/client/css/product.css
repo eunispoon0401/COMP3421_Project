@@ -1,0 +1,292 @@
+/* --------------------------------------------------
+   PRODUCT PAGE SEARCH & FILTER STYLING
+-------------------------------------------------- */
+
+/* The main container holding the whole form */
+.search-container {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #eee;
+}
+
+/* Arrange the form elements nicely */
+.search-container form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+/*  Search Bar */
+.search-bar {
+    display: flex;
+    flex: 1;
+    min-width: 300px;
+}
+
+.search-bar input {
+    flex: 1;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    font-size: 1rem;
+    outline: none;
+}
+
+.search-bar input:focus {
+    border-color: #cd7d01;
+}
+
+.search-bar button {
+    padding: 12px 20px;
+    background-color: #333;
+    color: white;
+    border: none;
+    border-radius: 0 4px 4px 0;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.search-bar button:hover {
+    background-color: #cd7d01;
+}
+
+/*  Category Dropdown */
+.category-dropdown select {
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    color: #333;
+    cursor: pointer;
+    outline: none;
+    background-color: #fff;
+    min-width: 180px;
+}
+
+.category-dropdown select:focus {
+    border-color: #cd7d01;
+}
+
+/*  Price Range (Number Inputs) */
+.price-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.price-range input[type="number"] {
+  width: 90px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.range-slider {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.range-slider .track {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background-color: #e0e0e0;
+  border-radius: 999px;
+  z-index: 1;
+}
+
+.range-slider .range {
+  position: absolute;
+  height: 6px;
+  background-color: #cd7d01;
+  border-radius: 999px;
+  z-index: 2;
+}
+
+.range-slider input[type="range"] {
+  position: absolute;
+  width: 100%;
+  height: 6px;
+  background: transparent;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  margin: 0;
+  z-index: 3;
+}
+
+.range-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #cd7d01;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.range-slider input[type="range"]::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #cd7d01;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+}
+
+.products-page {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.products-page h2 {
+  color: #cd7d01;
+  margin-bottom: 18px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+  align-items: center;
+}
+
+.filter-bar input[type="search"],
+.filter-bar select {
+  padding: 10px 12px;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.filter-bar input[type="search"] {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filter-bar button {
+  padding: 10px 16px;
+  font-size: 15px;
+  border: none;
+  border-radius: 6px;
+  background-color: #cd7d01;
+  color: #fff;
+  cursor: pointer;
+}
+
+.filter-bar button:hover {
+  background-color: #b06a00;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-card img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.product-card h3 {
+  margin: 6px 0;
+  font-size: 18px;
+  color: #333;
+}
+
+.product-category {
+  font-size: 13px;
+  color: #777;
+  margin: 0 0 8px;
+}
+
+.product-price {
+  font-weight: bold;
+  color: #cd7d01;
+  margin: 4px 0 10px;
+}
+
+.product-stock {
+  font-size: 13px;
+  color: #555;
+  margin: 0 0 12px;
+}
+
+.add-to-cart-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #cd7d01;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-to-cart-btn:hover {
+    background-color: #b06a00;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .search-container form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-bar {
+        min-width: 100%;
+    }
+    
+    .category-dropdown select {
+        width: 100%;
+    }
+
+    .price-range {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}   
