@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('./database');
 const bcrypt = require('bcryptjs');
 
+// function for auto generate userID for registration
 function genUserId(db) {
   const lastUser = db.prepare('SELECT user_id FROM Users ORDER BY user_id DESC LIMIT 1').get();
 
@@ -16,11 +17,32 @@ function genUserId(db) {
   return 'U' + String(nextNum).padStart(7, '0');
 }
 
-router.get('/health', (req, res) => {
-    res.json({ status: 'ok', message: 'Backend is healthy!' });
+// function for login user to auth (get userID)
+function auth(req, res, next) {
+    const user_id = req.body?.user_id;
+    if (!user_id) {
+        return res.status(401).json({ error: 'Must be logged in' });
+    }
+    try {
+        const user = db.prepare('SELECT * FROM Users WHERE user_id = ?').get(user_id);
+        if (!user) {
+            return res.status(401).json({ error: 'Invalid user' });
+        }
+        req.user = user;
+        next();
+    } catch(error) {
+        console.error(error);
+        res.status(500).json({ error: 'Server error during auth' });
+    }
+    
+}
+
+// test server
+router.get('/test', (req, res) => {
+    res.json({ status: 'ok', message: 'Success' });
 });
 
-
+// login auth
 router.post('/auth/login', async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
@@ -41,7 +63,7 @@ router.post('/auth/login', async (req, res) => {
     }
 });
 
-
+// register
 router.post('/auth/register', async (req, res) => {
   const { user_name, email, password, admin, role } = req.body;
 
@@ -80,6 +102,7 @@ router.post('/auth/register', async (req, res) => {
   }
 });
 
+// top product (for home page)
 router.get('/products/top', (req, res) => {
   try {
     const topProducts = db.prepare(`
@@ -107,6 +130,7 @@ router.get('/products/top', (req, res) => {
   }
 });
 
+// all products (with filtering)
 router.get('/products', (req, res) => {
   try {
     const search = (req.query.search || '').trim();
@@ -176,5 +200,31 @@ router.get('/products', (req, res) => {
   }
 });
 
+// transaction record
+router.post('/transaction', auth,(req, res) => {
+    const user_id = req.user.user_id;
+
+    try {
+        const transaction = db.prepare('SELECT * FROM Trans WHERE user_id = ? ORDER BY trans_time DESC').all(user_id);
+        if (transaction.length === 0) {
+            return res.json({ data:[], message:'No transaction record' });
+        }
+        const result = transaction.map( t => {
+            const item = db.prepare(`
+                SELECT i.quantity, i.unit_price, p.product_name, p.image_url 
+                FROM Item i
+                JOIN Product p ON i.product_id = p.product_id
+                WHERE i.trans_id = ?
+                `).all(t.trans_id);
+            return {...t, items: item}
+        })
+
+        res.json({ data: result })
+
+    } catch (error) {
+        console.error('Fetch transaction error:', error);
+        res.status(500).json({ error: 'Server error'});
+    }
+});
 
 module.exports = router;
