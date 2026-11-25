@@ -268,6 +268,14 @@ body {
 
 .add-to-cart-btn:hover {
     background-color: #b06a00;
+    scale: 1.02;
+    transition: all 0.2s ease-in-out;
+}
+
+.product-card:hover{
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  transition: all 0.3s ease;
 }
 
 /* Mobile Responsiveness */

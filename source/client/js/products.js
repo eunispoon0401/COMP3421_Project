@@ -2,7 +2,7 @@ const FALLBACK_PRODUCT_IMAGE =
     'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=800&auto=format&fit=crop';
 
 const MIN_PRICE_LIMIT = 0;
-const MAX_PRICE_LIMIT = 9999;
+const MAX_PRICE_LIMIT = 999;
 
 document.addEventListener('DOMContentLoaded', () => {
     setupFilters();
