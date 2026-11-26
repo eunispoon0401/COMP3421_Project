@@ -17,6 +17,20 @@ function genUserId(db) {
   return 'U' + String(nextNum).padStart(7, '0');
 }
 
+// function for auto generate transID for ordering
+function genTransId(db) {
+  const lastTrans = db.prepare('SELECT trans_id FROM Trans ORDER BY trans_id DESC LIMIT 1').get();
+
+  if (!lastTrans || !lastTrans.trans_id) {
+    return 'T0000001';
+  }
+
+  const currentNum = parseInt(lastTrans.trans_id.substring(1), 10);
+  const nextNum = currentNum + 1;
+
+  return 'T' + String(nextNum).padStart(7, '0');
+}
+
 // function for login user to auth (get userID)
 function auth(req, res, next) {
     const user_id = req.body?.user_id;
@@ -226,5 +240,78 @@ router.post('/transaction', auth,(req, res) => {
         res.status(500).json({ error: 'Server error'});
     }
 });
+
+// create order 
+router.post('/orders', auth, (req, res) => {
+  const user_id = req.user.user_id;
+  const { items } = req.body;
+
+  if (!items || !Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({ error: 'Cart is empty / invaild format' })
+  }
+
+  try {
+    const createOrder = db.transaction(() => {
+      let total_price = 0;
+      const itemDetails = [];
+
+      // mapping repeated products
+      const itemMap = new Map();
+      for (const item of items) {
+        if (itemMap.has(item.product_id)) {
+          itemMap.get(item.product_id).quantity += item.quantity;
+        } else {
+          itemMap.set(item.product_id, { ...item });
+        }
+      }
+
+      for (const item of itemMap.values()) {
+        const { product_id, quantity } = item
+
+        if (!product_id || !Number.isInteger(quantity) || quantity <= 0) {
+          throw new Error(`Invaild product / quantity for item: ${product_id}`);
+        }
+
+        const product = db.prepare('SELECT * FROM Product WHERE product_id = ?').get(product_id);
+
+        if (!product) {
+          throw new Error(`Product ${product_id} not found`);
+        }
+        if (product.stock < quantity) {
+          throw new Error(`Out of stock for ${product.product_name}`);
+        }
+        
+        total_price += product.price * quantity;
+        itemDetails.push({
+          product_id: product.product_id,
+          quantity: quantity,
+          unit_price: product.price
+        });
+
+        db.prepare('UPDATE Product SET stock = stock - ? WHERE product_id = ?').run(quantity, product_id);
+      }
+      total_price = Number(total_price.toFixed(1));
+      const trans_id = genTransId(db);
+
+      db.prepare('INSERT INTO Trans (trans_id, user_id, total_price, status) VALUES (?, ?, ?, 0)').run(trans_id, user_id, total_price);
+
+      const insertItem = db.prepare('INSERT INTO Item (trans_id, product_id, quantity, unit_price) VALUES (?, ?, ?, ?)');
+
+      for (const detail of itemDetails) {
+        insertItem.run(trans_id, detail.product_id, detail.quantity, detail.unit_price);
+      }
+      return { trans_id, total_price };
+    });
+    const result = createOrder();
+    res.status(201).json({
+      message: 'Order created successfully',
+      data: result
+    });
+  } catch(error) {
+    console.error('Checkout Error:', error.message);
+    res.status(400).json({ error: error.message });
+  }
+});
+
 
 module.exports = router;
