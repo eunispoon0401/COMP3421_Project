@@ -73,6 +73,12 @@ if (loginForm) {
 
       if (response.ok && data.message === 'Login successful') {
         localStorage.setItem('currentUser', JSON.stringify(data.user));
+        const savedCart = localStorage.getItem(`cart_${data.user.user_id}`);
+        if (savedCart) {
+            localStorage.setItem('cart', savedCart);
+        } else {
+            localStorage.removeItem('cart'); // Start with an empty cart for new users
+        }
         checkLoginStatus();
         closeLoginModal();
         location.reload();
@@ -153,7 +159,16 @@ function protectRoutes() {
 // 5. Handle Logout
 function logoutUser(event) {
   if (event) event.preventDefault();
+  const userString = localStorage.getItem('currentUser');
+  if (userString) {
+    const user = JSON.parse(userString);
+    const currentCart = localStorage.getItem('cart');
+    if (currentCart) {
+      localStorage.setItem(`cart_${user.user_id}`, currentCart);
+    }
+  }
   localStorage.removeItem('currentUser');
+  localStorage.removeItem('cart');
   alert('You have been logged out.');
   window.location.href = '/pawshop/home.html';
 }
