@@ -1,6 +1,13 @@
 .transaction-record h2 {
     width: 100%;
+    padding: 10px 10px;
     text-align: left;
     color: #cd7d01;
     margin-bottom: 20px;
+}
+
+.transaction-card:hover{
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    transition: all 0.3s ease;
 }

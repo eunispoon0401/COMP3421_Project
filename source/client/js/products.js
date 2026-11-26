@@ -14,7 +14,6 @@ function setupFilters() {
     const form = document.querySelector('.search-container form');
     const categorySelect = document.querySelector('.search-container select[name="category"]');
 
-    // 1. Text Search: Waits for Submit (Enter or Magnifying Glass)
     if (form) {
         form.addEventListener('submit', (event) => {
             event.preventDefault();
@@ -22,7 +21,6 @@ function setupFilters() {
         });
     }
 
-    // 2. Category: Instantly searches on change
     if (categorySelect) {
         categorySelect.addEventListener('change', () => {
             loadProducts();
@@ -54,7 +52,6 @@ function initPriceRangeSlider() {
         rangeHighlight.style.width = `${Math.max(0, rightPercent - leftPercent)}%`;
     }
 
-    // Handle dragging the sliders
     function handleSliderChange() {
         let minVal = Number(minSlider.value);
         let maxVal = Number(maxSlider.value);
@@ -72,11 +69,8 @@ function initPriceRangeSlider() {
         if (minInput) minInput.value = minVal;
         if (maxInput) maxInput.value = maxVal;
         updateVisualTrack(minVal, maxVal);
-
-        // Instantly search when dragging stops (using 'change' event below)
     }
 
-    // Handle typing numbers manually
     function handleNumberChange() {
         let minVal = minInput ? Number(minInput.value) : MIN_PRICE_LIMIT;
         let maxVal = maxInput ? Number(maxInput.value) : MAX_PRICE_LIMIT;
@@ -95,14 +89,11 @@ function initPriceRangeSlider() {
         if (maxInput) maxInput.value = maxVal;
 
         updateVisualTrack(minVal, maxVal);
-        loadProducts(); // Instantly search when typing numbers
+        loadProducts();
     }
 
-    // Visual updates while sliding
     minSlider.addEventListener('input', handleSliderChange);
     maxSlider.addEventListener('input', handleSliderChange);
-
-    // Trigger search when user lets go of the slider OR finishes typing
     minSlider.addEventListener('change', loadProducts);
     maxSlider.addEventListener('change', loadProducts);
     if (minInput) minInput.addEventListener('change', handleNumberChange);
@@ -169,6 +160,9 @@ async function loadProducts() {
         `;
             })
             .join('');
+
+        attachAddToCartListeners();
+
     } catch (error) {
         console.error('Error loading products:', error);
         grid.innerHTML = '<p>Unable to load products right now.</p>';
@@ -176,58 +170,104 @@ async function loadProducts() {
 }
 
 function attachAddToCartListeners() {
-  const buttons = document.querySelectorAll('.add-to-cart-btn');
-  
-  buttons.forEach(button => {
-    button.addEventListener('click', (e) => {
-      // Check if user is logged in (optional, but good practice)
-      const userString = localStorage.getItem('currentUser');
-      if (!userString) {
-        alert('Please login first to add items to your cart.');
-        // Open the login modal if it exists on the page
-        if(typeof openLoginModal === 'function') {
-            openLoginModal(e);
-        }
-        return;
+  const grid = document.getElementById('products-grid');
+  if (!grid) return;
+
+  grid.addEventListener('click', (e) => {
+    const button = e.target.closest('.add-to-cart-btn');
+    if (!button) return;
+
+    // 1. Check login
+    const userString = localStorage.getItem('currentUser');
+    if (!userString) {
+      alert('Please login first to add items to your cart.');
+      if(typeof openLoginModal === 'function') openLoginModal(e);
+      return;
+    }
+
+    // 2. Get product data
+    const id = button.getAttribute('data-id');
+    const name = button.getAttribute('data-name');
+    const price = parseFloat(button.getAttribute('data-price'));
+    const img = button.getAttribute('data-img');
+
+    // 3. Trigger Animation!
+    triggerFlyToCartAnimation(button, img);
+
+    // 4. Save to localStorage (delayed slightly to feel like it happens after the fly)
+     setTimeout(() => {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const existingItem = cart.find(item => item.id === id);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ id, name, price, img, quantity: 1 });
       }
-
-      // Get product data from the button's data attributes
-      const id = e.target.getAttribute('data-id');
-      const name = e.target.getAttribute('data-name');
-      const price = parseFloat(e.target.getAttribute('data-price'));
-      const img = e.target.getAttribute('data-img');
-
-      addToCart(id, name, price, img);
-    });
+      
+      const cartString = JSON.stringify(cart);
+      
+      // Save to the generic active cart (for immediate display)
+      localStorage.setItem('cart', cartString);
+      
+      // Save to the user-specific cart (so it persists)
+      const userString = localStorage.getItem('currentUser');
+      if (userString) {
+        const user = JSON.parse(userString);
+        localStorage.setItem(`cart_${user.user_id}`, cartString);
+      }
+    }, 400);
   });
+
+  
 }
 
-// Helper function to save to localStorage
-function addToCart(id, name, price, img) {
-  // Get existing cart from localStorage or start with an empty array
-  let cart = JSON.parse(localStorage.getItem('cart')) || [];
+// --- The Animation Logic ---
+function triggerFlyToCartAnimation(sourceElement, imageSrc) {
+  // 1. Find the cart icon in the navbar
+  const cartIcon = document.querySelector('.fa-shopping-cart') || document.querySelector('.fa');
+  if (!cartIcon) return;
 
-  // Check if item is already in cart
-  const existingItem = cart.find(item => item.id === id);
+  // 2. Get the exact positions of the source button and the target cart icon
+  const sourceRect = sourceElement.getBoundingClientRect();
+  const targetRect = cartIcon.getBoundingClientRect();
 
-  if (existingItem) {
-    // If it exists, just increase quantity (assuming we don't exceed stock)
-    existingItem.quantity += 1;
-  } else {
-    // If not, add new item with quantity 1
-    cart.push({ id, name, price, img, quantity: 1 });
-  }
-
-  // Save back to localStorage
-  localStorage.setItem('cart', JSON.stringify(cart));
+  // 3. Create the flying image clone
+  const flyingImg = document.createElement('img');
+  flyingImg.src = imageSrc;
+  flyingImg.classList.add('flying-cart-item');
   
-  // Give user feedback
-  alert(`${name} added to cart!`);
+  // Set initial position and size (matches the product card image)
+  flyingImg.style.width = '80px';
+  flyingImg.style.height = '80px';
+  flyingImg.style.left = `${sourceRect.left}px`;
+  flyingImg.style.top = `${sourceRect.top}px`;
   
-  // Optional: Update cart icon badge if you want to add that later
+  document.body.appendChild(flyingImg);
+
+  // 4. Force a browser reflow so the transition works, then start the animation
+  requestAnimationFrame(() => {
+    // Calculate the distance to the cart icon (center of the cart icon)
+    const targetX = targetRect.left + (targetRect.width / 2) - 40; // offset by half width
+    const targetY = targetRect.top + (targetRect.height / 2) - 40;
+
+    // Move the image to the cart icon and scale it down
+    flyingImg.style.left = `${targetX}px`;
+    flyingImg.style.top = `${targetY}px`;
+    flyingImg.style.transform = 'scale(0.1)';
+    flyingImg.style.opacity = '0';
+  });
+
+  // 5. Clean up the DOM and add bounce effect after animation completes
+  setTimeout(() => {
+    flyingImg.remove();
+    
+    // Add a bounce to the cart icon
+    cartIcon.classList.add('cart-icon-bounce');
+    setTimeout(() => {
+      cartIcon.classList.remove('cart-icon-bounce');
+    }, 300);
+  }, 800); // Matches the CSS transition duration
 }
-
-
 
 function escapeHtml(text) {
     const div = document.createElement('div');
