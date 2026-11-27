@@ -217,9 +217,29 @@ router.get('/products', (req, res) => {
 // transaction record
 router.post('/transaction', auth,(req, res) => {
     const user_id = req.user.user_id;
+    const { status, startDate, endDate } = req.query;
 
     try {
-        const transaction = db.prepare('SELECT * FROM Trans WHERE user_id = ? ORDER BY trans_time DESC').all(user_id);
+        let sql = 'SELECT * FROM Trans WHERE user_id = ?';
+        const params = [user_id];
+
+        if (status !== undefined && status !== '') {
+            sql += ' AND status = ?';
+            params.push(Number(status));
+        }
+        if (startDate) {
+            sql += ' AND trans_time >= ?';
+            params.push(startDate);
+        }
+        if (endDate) {
+            sql += ' AND trans_time <= ?';
+            params.push(endDate + ' 23:59:59');
+        }
+
+        sql += ' ORDER BY trans_time DESC';
+
+        const transaction = db.prepare(sql).all(...params);
+
         if (transaction.length === 0) {
             return res.json({ data:[], message:'No transaction record' });
         }
