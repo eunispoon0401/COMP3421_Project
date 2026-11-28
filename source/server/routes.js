@@ -17,8 +17,6 @@ function genUserId(db) {
   return 'U' + String(nextNum).padStart(7, '0');
 }
 
-<<<<<<< Updated upstream
-=======
 // function for auto generate transID for ordering
 function genTransId(db) {
   const lastTrans = db.prepare('SELECT trans_id FROM Trans ORDER BY trans_id DESC LIMIT 1').get();
@@ -33,7 +31,6 @@ function genTransId(db) {
   return 'T' + String(nextNum).padStart(7, '0');
 }
 
->>>>>>> Stashed changes
 // function for login user to auth (& get user_id)
 function auth(req, res, next) {
     const user_id = req.body?.user_id;
