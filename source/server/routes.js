@@ -312,7 +312,7 @@ router.post('/orders', auth, (req, res) => {
 });
 
 // Admin: get products
-router.get('admin/products', adminAuth, (req, res) => {
+router.post('/admin/products/list', adminAuth, (req, res) => {
   const supplier_id = req.user.user_id;
   try {
     const products = db.prepare('SELECT * FROM Product WHERE supplier_id = ? ORDER BY product_id ASC').all(supplier_id);
@@ -324,7 +324,7 @@ router.get('admin/products', adminAuth, (req, res) => {
 });
 
 // Admin: add product
-router.post('/admin/products', adminAuth, (req, res) => {
+router.post('/admin/products/add', adminAuth, (req, res) => {
   const supplier_id = req.user.user_id;
   const { product_name, price, stock, image_url, category_id } = req.body;
   
@@ -335,7 +335,7 @@ router.post('/admin/products', adminAuth, (req, res) => {
   try {
     const product_id = genId(db, 'P', 'Product', 'product_id');
     db.prepare(`
-      INSERT INTO Product (product_id, product_name, price, stock, image_url, catergory_id, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO Product (product_id, product_name, price, stock, image_url, category_id, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?)
       `).run(product_id, product_name, Number(price), Number(stock), image_url || '', category_id, supplier_id);
       res.status(201).json({ message: 'Product added successfully', data: { product_id } });
   } catch(error) {
