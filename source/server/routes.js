@@ -3,33 +3,20 @@ const router = express.Router();
 const db = require('./database');
 const bcrypt = require('bcryptjs');
 
-// function for auto generate userID for registration
-function genUserId(db) {
-  const lastUser = db.prepare('SELECT user_id FROM Users ORDER BY user_id DESC LIMIT 1').get();
+// function for auto generate ID for adding product/transaction/user
+function genId(db, prefix, table, idCol) {
+  const lastId = db.prepare(`SELECT ${idCol} FROM ${table} ORDER BY ${idCol} DESC LIMIT 1`).get();
 
-  if (!lastUser || !lastUser.user_id) {
-    return 'U0000001';
+  if (!lastId || !lastId[idCol]) {
+    return prefix + '0000001';
   }
 
-  const currentNum = parseInt(lastUser.user_id.substring(1), 10);
+  const currentNum = parseInt(lastId[idCol].substring(1), 10);
   const nextNum = currentNum + 1;
 
-  return 'U' + String(nextNum).padStart(7, '0');
+  return prefix + String(nextNum).padStart(7, '0');
 }
 
-// function for auto generate transID for ordering
-function genTransId(db) {
-  const lastTrans = db.prepare('SELECT trans_id FROM Trans ORDER BY trans_id DESC LIMIT 1').get();
-
-  if (!lastTrans || !lastTrans.trans_id) {
-    return 'T0000001';
-  }
-
-  const currentNum = parseInt(lastTrans.trans_id.substring(1), 10);
-  const nextNum = currentNum + 1;
-
-  return 'T' + String(nextNum).padStart(7, '0');
-}
 
 // function for login user to auth (& get user_id)
 function auth(req, res, next) {
@@ -52,7 +39,7 @@ function auth(req, res, next) {
 }
 
 // function for admin auth
-function auth(req, res, next) {
+function adminAuth(req, res, next) {
   auth(req, res, () => {
     if (req.user.admin !== 1) {
       return res.status(403).json({ error: 'Access denied'});
@@ -104,7 +91,7 @@ router.post('/auth/register', async (req, res) => {
     }
 
     const hashPw = await bcrypt.hash(password, 10);
-    const userId = genUserId(db);
+    const userId = genId(db, 'U', 'Users', 'user_id');
     const isAdmin =
       admin === 1 || admin === '1' || admin === true || role === 'admin' ? 1 : 0;
 
@@ -302,7 +289,7 @@ router.post('/orders', auth, (req, res) => {
         db.prepare('UPDATE Product SET stock = stock - ? WHERE product_id = ?').run(quantity, product_id);
       }
       total_price = Number(total_price.toFixed(1));
-      const trans_id = genTransId(db);
+      const trans_id = genId(db, 'T', 'Trans', 'trans_id');
 
       db.prepare('INSERT INTO Trans (trans_id, user_id, total_price, status) VALUES (?, ?, ?, 0)').run(trans_id, user_id, total_price);
 
@@ -324,7 +311,38 @@ router.post('/orders', auth, (req, res) => {
   }
 });
 
+// Admin: get products
+router.get('admin/products', adminAuth, (req, res) => {
+  const supplier_id = req.user.user_id;
+  try {
+    const products = db.prepare('SELECT * FROM Product WHERE supplier_id = ? ORDER BY product_id ASC').all(supplier_id);
+        res.json(products);
+    } catch (error) {
+        console.error('Admin fetch products error:', error);
+        res.status(500).json({ error: 'Server error' });
+  }
+});
 
+// Admin: add product
+router.post('/admin/products', adminAuth, (req, res) => {
+  const supplier_id = req.user.user_id;
+  const { product_name, price, stock, image_url, category_id } = req.body;
+  
+  if (!product_name || price === undefined || stock === undefined || !category_id) {
+    return res.status(400).json({ error: 'Missing fields' });
+  }
+
+  try {
+    const product_id = genId(db, 'P', 'Product', 'product_id');
+    db.prepare(`
+      INSERT INTO Product (product_id, product_name, price, stock, image_url, catergory_id, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+      `).run(product_id, product_name, Number(price), Number(stock), image_url || '', category_id, supplier_id);
+      res.status(201).json({ message: 'Product added successfully', data: { product_id } });
+  } catch(error) {
+    console.error('Admin add product error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+})
 
 
 module.exports = router;
