@@ -17,7 +17,6 @@ function genId(db, prefix, table, idCol) {
   return prefix + String(nextNum).padStart(7, '0');
 }
 
-
 // function for login user to auth (& get user_id)
 function auth(req, res, next) {
     const user_id = req.body?.user_id;
@@ -152,7 +151,7 @@ router.get('/products', (req, res) => {
       : 0;
     const maxPrice = req.query.maxPrice !== undefined && req.query.maxPrice !== ''
       ? Number(req.query.maxPrice)
-      : 9999;
+      : 999;
 
     let sql = `
       SELECT
@@ -215,9 +214,29 @@ router.get('/products', (req, res) => {
 // transaction record
 router.post('/transaction', auth,(req, res) => {
     const user_id = req.user.user_id;
+    const { status, startDate, endDate } = req.query;
 
     try {
-        const transaction = db.prepare('SELECT * FROM Trans WHERE user_id = ? ORDER BY trans_time DESC').all(user_id);
+        let sql = 'SELECT * FROM Trans WHERE user_id = ?';
+        const params = [user_id];
+
+        if (status !== undefined && status !== '') {
+            sql += ' AND status = ?';
+            params.push(Number(status));
+        }
+        if (startDate) {
+            sql += ' AND trans_time >= ?';
+            params.push(startDate);
+        }
+        if (endDate) {
+            sql += ' AND trans_time <= ?';
+            params.push(endDate + ' 23:59:59');
+        }
+
+        sql += ' ORDER BY trans_time DESC';
+
+        const transaction = db.prepare(sql).all(...params);
+
         if (transaction.length === 0) {
             return res.json({ data:[], message:'No transaction record' });
         }
@@ -333,6 +352,10 @@ router.post('/admin/products/add', adminAuth, (req, res) => {
   }
 
   try {
+    const category = db.prepare('SELECT category_id FROM Category WHERE category_id = ?').get(category_id);
+    if(!category) {
+      return res.status(400).json({ error: 'Invalid category_id' })
+    }
     const product_id = genId(db, 'P', 'Product', 'product_id');
     db.prepare(`
       INSERT INTO Product (product_id, product_name, price, stock, image_url, category_id, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?)

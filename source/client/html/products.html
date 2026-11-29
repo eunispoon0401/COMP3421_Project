@@ -52,7 +52,7 @@
     <a href="./products.html" class="active">Product</a>
     <a href="./about.html">About us</a>
     <a href="./transaction.html">Transaction</a>
-    <a href="./cart.html" class="right"><i style="font-size:16px" class="fa">&#xf07a;</i></a>
+    <a href="./cart.html" class="right"><i class="fa fa-shopping-cart" style="font-size:16px"></i></a>
     <a href="#" class="right" id="nav-login-btn" onclick="openLoginModal(event)">Login</a>
 
     <!-- User Dropdown (hidden by default, visible when logged in) -->
@@ -138,7 +138,7 @@
 
 
   <div class="search-container">
-    <form onsubmit="return false;">
+    <form id="search-form">
       <div class="search-bar">
         <input type="text" placeholder="What are you looking for?" name="search">
         <button type="submit"><i class="fa fa-search"></i></button>
@@ -159,14 +159,14 @@
         <span> - </span>
         <div>
           <label for="max-price">Max Price:</label>
-          <input type="number" id="max-price" name="max-price" value="9999">
+          <input type="number" id="max-price" name="max-price" value="999">
         </div>
       </div>
       <div class="range-slider">
         <div class="track"></div>
         <div class="range"></div>
-        <input type="range" min="0" max="9999" value="0" id="min">
-        <input type="range" min="0" max="9999" value="9999" id="max">
+        <input type="range" min="0" max="999" value="0" id="min">
+        <input type="range" min="0" max="999" value="999" id="max">
       </div>
     </form>
   </div>

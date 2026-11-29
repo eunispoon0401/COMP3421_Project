@@ -66,3 +66,25 @@ function removeItem(productId) {
   localStorage.setItem('cart', JSON.stringify(cart));
   renderCart(); // Re-render the page
 }
+
+ setTimeout(() => {
+      let cart = JSON.parse(localStorage.getItem('cart')) || [];
+      const existingItem = cart.find(item => item.id === id);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ id, name, price, img, quantity: 1 });
+      }
+      
+      const cartString = JSON.stringify(cart);
+      
+      // Save to the generic active cart (for immediate display)
+      localStorage.setItem('cart', cartString);
+      
+      // Save to the user-specific cart (so it persists)
+      const userString = localStorage.getItem('currentUser');
+      if (userString) {
+        const user = JSON.parse(userString);
+        localStorage.setItem(`cart_${user.user_id}`, cartString);
+      }
+    }, 400);

@@ -29,8 +29,8 @@ async function loadTopProducts() {
           <div class="product-card">
             <img src="${imgSrc}" alt="${escapeHtml(product.product_name)}">
             <h3>${escapeHtml(product.product_name)}</h3>
-            <p>$${Number(product.price).toFixed(1)}</p>
-            <p>Sold: ${Number(product.total_sold || 0)}</p>
+            <p class = price>$${Number(product.price).toFixed(1)}</p>
+            <p class = sold>Sold: ${Number(product.total_sold || 0)}</p>
           </div>
         `;
       })
