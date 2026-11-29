@@ -29,7 +29,10 @@ CREATE TABLE Product (
     stock INTEGER NOT NULL CHECK(stock >= 0), 
     image_url TEXT, 
     category_id TEXT NOT NULL REFERENCES Category(category_id), 
-    supplier_id TEXT NOT NULL REFERENCES Users(user_id) ON DELETE CASCADE); 
+    supplier_id TEXT NOT NULL REFERENCES Users(user_id) ON DELETE CASCADE,
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK(is_active IN (0, 1)) -- 1 = active, 0 = deleted
+    ); 
+    
 
 CREATE TABLE Trans (
     trans_id TEXT PRIMARY KEY NOT NULL CHECK(length(trans_id) = 8), 

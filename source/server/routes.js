@@ -19,22 +19,21 @@ function genId(db, prefix, table, idCol) {
 
 // function for login user to auth (& get user_id)
 function auth(req, res, next) {
-    const user_id = req.body?.user_id;
-    if (!user_id) {
-        return res.status(401).json({ error: 'Must be logged in' });
+  const user_id = req.body?.user_id;
+  if (!user_id) {
+    return res.status(401).json({ error: 'Must be logged in' });
+  }
+  try {
+    const user = db.prepare('SELECT * FROM Users WHERE user_id = ?').get(user_id);
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid user' });
     }
-    try {
-        const user = db.prepare('SELECT * FROM Users WHERE user_id = ?').get(user_id);
-        if (!user) {
-            return res.status(401).json({ error: 'Invalid user' });
-        }
-        req.user = user;
-        next();
-    } catch(error) {
-        console.error(error);
-        res.status(500).json({ error: 'Server error during auth' });
-    }
-    
+    req.user = user;
+    next();
+  } catch(error) {
+    console.error(error);
+    res.status(500).json({ error: 'Server error during auth' });
+  }
 }
 
 // function for admin auth
@@ -55,23 +54,23 @@ router.get('/test', (req, res) => {
 
 // login auth
 router.post('/auth/login', async (req, res) => {
-    const { email, password } = req.body;
-    if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
+  const { email, password } = req.body;
+  if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
 
-    try {
-        const user = db.prepare('SELECT * FROM Users WHERE email = ?').get(email);
-        if (!user) return res.status(401).json({ error: 'Invalid email' });
+  try {
+    const user = db.prepare('SELECT * FROM Users WHERE email = ?').get(email);
+    if (!user) return res.status(401).json({ error: 'Invalid email' });
 
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) return res.status(401).json({ error: 'Invalid password' });
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) return res.status(401).json({ error: 'Invalid password' });
 
-        res.json({
-            message: 'Login successful',
-            user: { user_id: user.user_id, user_name: user.user_name, email: user.email, admin: user.admin }
-        });
-    } catch (error) {
-        res.status(500).json({ error: 'Server error' });
-    }
+    res.json({
+      message: 'Login successful',
+      user: { user_id: user.user_id, user_name: user.user_name, email: user.email, admin: user.admin }
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Server error' });
+  }
 });
 
 // register
@@ -128,7 +127,7 @@ router.get('/products/top', (req, res) => {
       FROM Product p
       LEFT JOIN Item i ON p.product_id = i.product_id
       LEFT JOIN Trans t ON i.trans_id = t.trans_id
-      WHERE p.stock > 0
+      WHERE p.stock > 0 AND p.is_active = 1
       GROUP BY p.product_id
       ORDER BY total_sold DESC, p.product_id ASC
       LIMIT 3
@@ -164,7 +163,7 @@ router.get('/products', (req, res) => {
         c.category_name
       FROM Product p
       LEFT JOIN Category c ON p.category_id = c.category_id
-      WHERE p.stock > 0
+      WHERE p.stock > 0 AND p.is_active = 1
     `;
     const params = [];
 
@@ -213,48 +212,48 @@ router.get('/products', (req, res) => {
 
 // transaction record
 router.post('/transaction', auth,(req, res) => {
-    const user_id = req.user.user_id;
-    const { status, startDate, endDate } = req.query;
+  const user_id = req.user.user_id;
+  const { status, startDate, endDate } = req.query;
 
-    try {
-        let sql = 'SELECT * FROM Trans WHERE user_id = ?';
-        const params = [user_id];
+  try {
+    let sql = 'SELECT * FROM Trans WHERE user_id = ?';
+    const params = [user_id];
 
-        if (status !== undefined && status !== '') {
-            sql += ' AND status = ?';
-            params.push(Number(status));
-        }
-        if (startDate) {
-            sql += ' AND trans_time >= ?';
-            params.push(startDate);
-        }
-        if (endDate) {
-            sql += ' AND trans_time <= ?';
-            params.push(endDate + ' 23:59:59');
-        }
+    if (status !== undefined && status !== '') {
+      sql += ' AND status = ?';
+      params.push(Number(status));
+    }
+    if (startDate) {
+      sql += ' AND trans_time >= ?';
+      params.push(startDate);
+    }
+    if (endDate) {
+      sql += ' AND trans_time <= ?';
+      params.push(endDate + ' 23:59:59');
+    }
 
-        sql += ' ORDER BY trans_time DESC';
+    sql += ' ORDER BY trans_time DESC';
 
-        const transaction = db.prepare(sql).all(...params);
+    const transaction = db.prepare(sql).all(...params);
 
-        if (transaction.length === 0) {
-            return res.json({ data:[], message:'No transaction record' });
-        }
-        const result = transaction.map( t => {
-            const item = db.prepare(`
-                SELECT i.quantity, i.unit_price, p.product_name, p.image_url 
-                FROM Item i
-                JOIN Product p ON i.product_id = p.product_id
-                WHERE i.trans_id = ?
-                `).all(t.trans_id);
-            return {...t, items: item}
-        })
-
-        res.json({ data: result })
-
+    if (transaction.length === 0) {
+      return res.json({ data:[], message:'No transaction record' });
+    }
+    const result = transaction.map( t => {
+      const item = db.prepare(`
+        SELECT i.quantity, i.unit_price, p.product_name, p.image_url 
+        FROM Item i
+        JOIN Product p ON i.product_id = p.product_id
+        WHERE i.trans_id = ?
+        `).all(t.trans_id);
+        return {...t, items: item}
+      })
+      
+      res.json({ data: result })
+    
     } catch (error) {
-        console.error('Fetch transaction error:', error);
-        res.status(500).json({ error: 'Server error'});
+      console.error('Fetch transaction error:', error);
+      res.status(500).json({ error: 'Server error'});
     }
 });
 
@@ -293,6 +292,9 @@ router.post('/orders', auth, (req, res) => {
 
         if (!product) {
           throw new Error(`Product ${product_id} not found`);
+        }
+        if (product.is_active === 0) {
+          throw new Error(`Product ${product.product_name} is not available`);
         }
         if (product.stock < quantity) {
           throw new Error(`Out of stock for ${product.product_name}`);
@@ -365,7 +367,132 @@ router.post('/admin/products/add', adminAuth, (req, res) => {
     console.error('Admin add product error:', error);
     res.status(500).json({ error: 'Server error' });
   }
-})
+});
+
+// Admin: update product
+router.put('/admin/products/:product_id', adminAuth, (req, res) => {
+  const { product_id } = req.params;
+  const { product_name, price, stock, image_url, category_id } = req.body;
+  const supplier_id = req.user.user_id;
+
+  try {
+    const product = db.prepare('SELECT * FROM Product WHERE product_id = ? AND supplier_id = ?').get(product_id, supplier_id);
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    if (product.is_active === 0) {
+          return res.status(400).json({ error: 'Cannot update deleted product' });
+        }
+    if (category_id) {
+      const category = db.prepare('SELECT category_id FROM Category WHERE category_id = ?').get(category_id);
+        if(!category) {
+          return res.status(400).json({ error: 'Invalid category_id' })
+        }
+    }
+    
+    db.prepare(`
+      UPDATE Product
+      SET product_name = ?, price = ?, stock = ?, image_url = ?, category_id = ?
+      WHERE product_id = ?
+      `).run(
+      product_name || product.product_name,
+      price !== undefined ? Number(price) : product.price,
+      stock !== undefined ? Number(stock) : product.stock,
+      image_url !== undefined ? image_url : product.image_url,
+      category_id || product.category_id,
+      product_id
+    );
+
+    res.json({ message: 'Product updated successfully' });
+
+  } catch(error) {
+    console.error('Admin update product error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Admin: delete product (set in_active to 0)
+router.delete('/admin/products/:product_id', adminAuth, (req, res) =>{
+  const { product_id } = req.params;
+  const supplier_id = req.user.user_id;
+
+  try {
+    const product = db.prepare('SELECT * FROM Product WHERE product_id = ? AND supplier_id = ?').get(product_id, supplier_id);
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    if (product.is_active === 0) {
+          return res.status(400).json({ error: 'Product has been deleted already' });
+        }
+
+    db.prepare('UPDATE Product SET is_active = 0 WHERE product_id = ?').run(product_id)
+    res.json({ message: 'Product deleted successfully' });
+  } catch {
+    console.error('Admin delete product error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Admin: get orders
+router.post('/admin/orders/list', adminAuth, (req, res) => {
+  const supplier_id = req.user.user_id;
+  try {
+    const orders = db.prepare(`
+      SELECT DISTINCT t.*, u.user_name 
+      FROM Trans t
+      JOIN Item i ON t.trans_id = i.trans_id
+      JOIN Product p ON i.product_id = p.product_id
+      JOIN Users u ON t.user_id = u.user_id
+      WHERE p.supplier_id = ?
+      ORDER BY t.trans_time DESC
+    `).all(supplier_id);
+
+    const result = orders.map(t => {
+      const items = db.prepare(`
+        SELECT i.quantity, i.unit_price, p.product_name, p.image_url
+        FROM Item i
+        JOIN Product p ON i.product_id = p.product_id
+        WHERE i.trans_id = ? AND p.supplier_id = ?
+      `).all(t.trans_id, supplier_id);
+      
+      return { ...t, items };
+    });
+
+    res.json({ data: result });
+  } catch (error) {
+    console.error('Admin fetch orders error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Admin: turn order from pending to complete
+router.post('/admin/orders/update', adminAuth, (req, res) => {
+  const { trans_id, status } = req.body;
+  const supplier_id = req.user.user_id;
+
+  if (!trans_id || (status !== 0 && status !== 1)) {
+    return res.status(400).json({ error: 'Invalid trans_id or status' });
+  }
+
+  try {
+    const hasAuthority = db.prepare(`
+      SELECT 1 FROM Item i
+      JOIN Product p ON i.product_id = p.product_id
+      WHERE i.trans_id = ? AND p.supplier_id = ?
+      LIMIT 1
+    `).get(trans_id, supplier_id);
+
+    if (!hasAuthority) {
+      return res.status(403).json({ error: 'Unauthorized to modify this order' });
+    }
+
+    db.prepare('UPDATE Trans SET status = ? WHERE trans_id = ?').run(status, trans_id);
+    res.json({ message: 'Order status updated successfully', data: { trans_id, status } });
+  } catch (error) {
+    console.error('Admin update order error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
 
 
 module.exports = router;
