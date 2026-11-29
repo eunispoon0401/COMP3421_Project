@@ -15,7 +15,7 @@
     margin-bottom: 20px;
 }
 
-.recommend-product button{
+.recommend-product button {
     text-decoration: none;
 
 }
@@ -50,6 +50,44 @@
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
     transform: translateY(-2px);
     transition: all 0.3s ease;
+}
+
+.add-to-cart-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #cd7d01;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.add-to-cart-btn:hover {
+    background-color: #b06a00;
+    scale: 1.02;
+    transition: all 0.2s ease-in-out;
+}
+
+.flying-cart-item {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transition: all 1.5s cubic-bezier(0.25, 1, 0.5, 1); /* Smooth curve */
+  border-radius: 8px;
+  object-fit: cover;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.cart-icon-bounce {
+  animation: bounce 1s ease;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
 }
 
 .more-product {
@@ -97,28 +135,60 @@
     margin-bottom: 20px;
 }
 
-.Catagory ul {
-    list-style-type: none;
-    padding: 0;
+.category-image {
     display: flex;
-    justify-content: center;
-    gap: 20px;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: #333;
+    transition: transform 0.3s ease;
+}
+
+.category-image:hover {
+    transform: translateY(-5px);
+}
+
+.category-image img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    /* Makes them circular */
+    border: 4px solid transparent;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.category-image:hover img {
+    border-color: #cd7d01;
+    box-shadow: 0 6px 16px rgba(205, 125, 1, 0.3);
+}
+
+.category-image p {
+    margin-top: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #333;
+    transition: color 0.3s ease;
+}
+
+.category-image:hover p {
+    color: #cd7d01;
 }
 
 @media (min-width: 769px) {
     .product-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    margin-top: 20px;
-}
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+    }
 }
 
-@media (max-width: 768px){
+@media (max-width: 768px) {
     .product-grid {
-    display: grid;
-    grid-template-columns: repeat(1, 1fr);
-    gap: 20px;
-    margin-top: 20px;
-}
+        display: grid;
+        grid-template-columns: repeat(1, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+    }
 }
