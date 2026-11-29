@@ -427,7 +427,7 @@ router.delete('/admin/products/:product_id', adminAuth, (req, res) =>{
 
     db.prepare('UPDATE Product SET is_active = 0 WHERE product_id = ?').run(product_id)
     res.json({ message: 'Product deleted successfully' });
-  } catch {
+  } catch(error) {
     console.error('Admin delete product error:', error);
     res.status(500).json({ error: 'Server error' });
   }
