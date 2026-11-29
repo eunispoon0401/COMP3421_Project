@@ -74,6 +74,7 @@
     border-color: #cd7d01;
 }
 
+
 /*  Price Range (Number Inputs) */
 .price-range {
   display: flex;
@@ -297,6 +298,7 @@ body {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.3); }
 }
+
 
 /* Mobile Responsiveness */
 @media (max-width: 768px) {

@@ -1,6 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
   loadTransactionHistory();
+  setupFilters();
 });
+
+function setupFilters() {
+  const statusFilter = document.getElementById('filter-status');
+  const monthFilter = document.getElementById('filter-month');
+  const clearBtn = document.getElementById('clear-filters');
+
+  if (statusFilter) statusFilter.addEventListener('change', loadTransactionHistory);
+  if (monthFilter) monthFilter.addEventListener('change', loadTransactionHistory);
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (statusFilter) statusFilter.value = '';
+      if (monthFilter) monthFilter.value = '';
+      loadTransactionHistory();
+    });
+  }
+}
 
 async function loadTransactionHistory() {
   const transList = document.getElementById('transaction-list');
@@ -8,14 +26,34 @@ async function loadTransactionHistory() {
 
   const userString = localStorage.getItem('currentUser');
   if (!userString) return; // Protected route handles redirect
-  
+
   const user = JSON.parse(userString);
 
+  const status = document.getElementById('filter-status')?.value || '';
+  const monthValue = document.getElementById('filter-month')?.value || '';
+
+  const params = new URLSearchParams();
+  if (status !== '') params.append('status', status);
+
+  if (monthValue) {
+    const year = monthValue.split('-')[0];
+    const month = monthValue.split('-')[1];
+    const startDate = `${year}-${month}-01`;
+    const lastDay = new Date(year, month, 0).getDate();
+    const endDate = `${year}-${month}-${lastDay}`;
+
+    params.append('startDate', startDate);
+    params.append('endDate', endDate);
+  }
+
+  const queryString = params.toString();
+  const url = queryString ? `/pawshop/api/transaction?${queryString}` : '/pawshop/api/transaction';
+
   try {
-    const response = await fetch('/pawshop/api/transaction', {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: user.user_id }) 
+      body: JSON.stringify({ user_id: user.user_id })
     });
 
     const result = await response.json();
@@ -32,32 +70,34 @@ async function loadTransactionHistory() {
 
     transList.innerHTML = result.data.map(trans => {
       const date = new Date(trans.trans_time).toLocaleString();
-      const statusText = trans.status === 1 ? 'Completed' : 'Pending';
-      const statusColor = trans.status === 1 ? 'green' : 'red';
+      const isCompleted = trans.status === 1;
+
+      const statusText = isCompleted ? 'Completed' : 'Pending';
+      const statusClass = isCompleted ? 'status-completed' : 'status-pending';
 
       const itemsHtml = trans.items.map(item => `
-        <div style="display: flex; align-items: center; margin-bottom: 10px;">
-          <img src="${item.image_url || 'https://via.placeholder.com/50'}" alt="${item.product_name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; margin-right: 15px;">
-          <div style="flex: 1;">
-            <p style="margin: 0; font-weight: bold;">${item.product_name}</p>
-            <p style="margin: 0; font-size: 0.9rem; color: #666;">Qty: ${item.quantity} x $${item.unit_price.toFixed(1)}</p>
+        <div class="transaction-item">
+          <img src="${item.image_url || 'https://via.placeholder.com/50'}" alt="${item.product_name}" class="item-image">
+          <div class="item-details">
+            <p class="item-name">${item.product_name}</p>
+            <p class="item-qty-price">Qty: ${item.quantity} x $${item.unit_price.toFixed(1)}</p>
           </div>
         </div>
       `).join('');
 
       return `
-        <div class="transaction-card" style="border: 1px solid #eee; border-radius: 8px; padding: 20px; margin-bottom: 20px; background: #fff;">
-          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
-            <div>
-              <h3 style="margin: 0; color: #333;">Order #${trans.trans_id}</h3>
-              <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #666;">${date}</p>
+        <div class="transaction-card">
+          <div class="transaction-header">
+            <div class="transaction-title">
+              <h3>Order #${trans.trans_id}</h3>
+              <p class="transaction-date">${date}</p>
             </div>
-            <div style="text-align: right;">
-              <span style="background-color: ${statusColor}; color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">${statusText}</span>
-              <h3 style="margin: 5px 0 0 0;">Total: $${trans.total_price.toFixed(1)}</h3>
+            <div class="transaction-summary">
+              <span class="status-badge ${statusClass}">${statusText}</span>
+              <h3 class="total-price">Total: $${trans.total_price.toFixed(1)}</h3>
             </div>
           </div>
-          <div>
+          <div class="transaction-items">
             ${itemsHtml}
           </div>
         </div>
@@ -68,4 +108,22 @@ async function loadTransactionHistory() {
     console.error('Error loading transactions:', error);
     transList.innerHTML = '<p>Unable to load history.</p>';
   }
+}
+
+//top button
+let mybutton = document.getElementById("myBtn");
+
+window.onscroll = function() {scrollFunction()};
+
+function scrollFunction() {
+  if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+    mybutton.style.display = "block";
+  } else {
+    mybutton.style.display = "none";
+  }
+}
+
+function topFunction() {
+  document.body.scrollTop = 0;
+  document.documentElement.scrollTop = 0;
 }
