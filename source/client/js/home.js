@@ -20,10 +20,9 @@ async function loadTopProducts() {
 
     grid.innerHTML = products
       .map((product) => {
-        const imgSrc =
-          product.image_url && product.image_url.trim() !== ''
-            ? product.image_url
-            : FALLBACK_PRODUCT_IMAGE;
+        const imgSrc = (product.image_url && product.image_url.trim() !== '')
+          ? product.image_url
+          : 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D';
 
         return `
           <div class="product-card">
@@ -43,8 +42,8 @@ async function loadTopProducts() {
       })
       .join('');
 
-      attachAddToCartListeners();
-      
+    attachAddToCartListeners();
+
   } catch (error) {
     console.error('Error loading top products:', error);
     grid.innerHTML = '<p>Unable to load recommended products.</p>';
