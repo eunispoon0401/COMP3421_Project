@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Admin Dashboard - PawShop</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/pawshop/css/menu.css">
+    <link rel="stylesheet" href="/pawshop/css/login.css">
+    <script src="/pawshop/js/login.js" defer></script>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1><a href="./admin.html">🐾 PawShop Admin</a></h1>
+    </div>
+
+    <!-- Navigation (Reused from menu) -->
+    <input type="checkbox" id="menu-toggle" class="menu-toggle-checkbox">
+    <label for="menu-toggle" class="hamburger-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <nav class="side-menu">
+        <ul class="side-menu-links"></ul>
+    </nav>
+    <label for="menu-toggle" class="menu-overlay"></label>
+
+    <div class="navbar">
+        <a href="./home.html">Home</a>
+        <a href="./products.html">Product</a>
+        <a href="./about.html">About us</a>
+        <a href="./transaction.html">Transaction</a>
+        <a href="./cart.html" class="right"><i class="fa fa-shopping-cart" style="font-size:17px"></i></a>
+
+        <a href="#" class="right" id="nav-login-btn" onclick="openLoginModal(event)">Login</a>
+
+        <!-- User Dropdown -->
+        <div class="user-dropdown right" id="nav-user-profile" style="display: none;">
+            <button class="user-dropdown-btn" id="nav-username">Hi, User</button>
+            <div class="user-dropdown-content">
+                <a href="./profile.html">Personal Information</a>
+                <a href="#" onclick="logoutUser(event)">Logout</a>
+            </div>
+        </div>
+    </div>
