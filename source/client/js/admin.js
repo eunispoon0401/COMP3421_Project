@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadAdminProducts();
     setupFormSubmit();
+    setupFilters();
 });
 
 let allProducts = [];
@@ -43,12 +44,27 @@ async function loadAdminProducts() {
 // Render Table
 function renderTable() {
     const tbody = document.getElementById('admin-product-list');
-    if (allProducts.length === 0) {
+
+    const statusFilter = document.getElementById('filter-status')?.value || 'all';
+    const categoryFilter = document.getElementById('filter-category')?.value || 'all';
+
+    let filteredProducts = allProducts;
+
+    if (statusFilter !== 'all') {
+        const isActive = statusFilter === 'active';
+        filteredProducts = filteredProducts.filter(p => (p.is_active === 1) === isActive);
+    }
+
+    if (categoryFilter !== 'all') {
+        filteredProducts = filteredProducts.filter(p => p.category_id === categoryFilter);
+    }
+
+    if (filteredProducts.length === 0) {
         tbody.innerHTML = '<tr><td colspan="6">No products found.</td></tr>';
         return;
     }
 
-    tbody.innerHTML = allProducts.map(prod => {
+    tbody.innerHTML = filteredProducts.map(prod => {
         const isInactive = prod.is_active === 0;
         const fallbackImg = 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop';
         const imgSrc = (prod.image_url && prod.image_url.trim() !== '') ? prod.image_url : fallbackImg;
@@ -181,6 +197,18 @@ async function deleteProduct(productId) {
     } catch (error) {
         console.error(error);
         alert('Network error.');
+    }
+}
+
+function setupFilters() {
+    const statusFilter = document.getElementById('filter-status');
+    const categoryFilter = document.getElementById('filter-category');
+
+    if (statusFilter) {
+        statusFilter.addEventListener('change', renderTable);
+    }
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', renderTable);
     }
 }
 
