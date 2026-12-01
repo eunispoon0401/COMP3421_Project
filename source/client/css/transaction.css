@@ -35,7 +35,7 @@
     background: #fff;
     padding: 20px;
     border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     border: 1px solid #eee;
 }
 
@@ -89,7 +89,7 @@
     padding: 20px;
     margin-bottom: 20px;
     background: #fff;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .transaction-header {
@@ -116,16 +116,26 @@
 }
 
 .status-badge {
-    color: white;
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 0.8rem;
     font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     display: inline-block;
 }
 
-.status-completed { background-color: green; }
-.status-pending { background-color: red; }
+.status-completed {
+    background-color: #d4edda;
+    color: #28a745;
+    border: 1px solid #c3e6cb;
+}
+
+.status-pending {
+    background-color: #fff3cd;
+    color: #cd7d01;
+    border: 1px solid #ffeeba;
+}
 
 .total-price {
     margin: 5px 0 0 0;

@@ -8,7 +8,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <link rel="stylesheet" href="/pawshop/css/menu.css">
     <link rel="stylesheet" href="/pawshop/css/login.css">
+    <link rel="stylesheet" href="/pawshop/css/order_manage.css">
     <script src="/pawshop/js/login.js" defer></script>
+    <script src="/pawshop/js/order_manage.js" defer></script>
+    <script src="/pawshop/js/menu.js" defer></script>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
@@ -52,3 +55,87 @@
             </div>
         </div>
     </div>
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeLoginModal()">&times;</button>
+            <div id="login-container" class="auth-view-container">
+                <div class="auth-header">
+                    <h2>🐾 PawShop Login</h2>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" onclick="switchAuthView('register')">Sign up</a></p>
+                </div>
+            </div>
+            <!-- Registration Form -->
+            <div id="register-container" class="auth-view-container" style="display: none;">
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-name">Name</label>
+                        <input type="text" id="reg-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-role">Role</label>
+                        <select id="reg-role" required>
+                            <option value="">Select Role</option>
+                            <option value="customer">Customer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Account</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="switchAuthView('login')">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Management Container -->
+    <div class="order-container" id="desktop-view">
+        <h2>Order Management</h2>
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label for="filter-status">Status:</label>
+                <select id="filter-status">
+                    <option value="all">All Orders</option>
+                    <option value="0">Pending</option>
+                    <option value="1">Completed</option>
+                </select>
+            </div>
+        </div>
+        <div id="order-list">
+            <!-- Orders -->
+        </div>
+    </div>
+
+    <!-- Mobile Warning -->
+    <div id="mobile-warning">
+        <h2>Desktop Required</h2>
+        <p>For the best management experience, please use the Administration Dashboard on a desktop device.</p>
+    </div>
+
+     <button onclick="topFunction()" id="myBtn" title="Go to top">Top</button>
+
+</body>
+
+</html>
