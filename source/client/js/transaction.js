@@ -69,7 +69,14 @@ async function loadTransactionHistory() {
     }
 
     transList.innerHTML = result.data.map(trans => {
-      const date = new Date(trans.trans_time).toLocaleString();
+      const date = new Date(trans.trans_time.replace(' ', 'T') + 'Z').toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
       const isCompleted = trans.status === 1;
 
       const statusText = isCompleted ? 'Completed' : 'Pending';
@@ -77,13 +84,14 @@ async function loadTransactionHistory() {
 
       const itemsHtml = trans.items.map(item => `
         <div class="transaction-item">
-          <img src="${item.image_url || 'https://via.placeholder.com/50'}" alt="${item.product_name}" class="item-image">
+          <img src="${item.image_url || 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D'}" alt="${item.product_name}" class="item-image">
           <div class="item-details">
             <p class="item-name">${item.product_name}</p>
             <p class="item-qty-price">Qty: ${item.quantity} x $${item.unit_price.toFixed(1)}</p>
           </div>
         </div>
       `).join('');
+      
 
       return `
         <div class="transaction-card">
@@ -113,7 +121,7 @@ async function loadTransactionHistory() {
 //top button
 let mybutton = document.getElementById("myBtn");
 
-window.onscroll = function() {scrollFunction()};
+window.onscroll = function () { scrollFunction() };
 
 function scrollFunction() {
   if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {

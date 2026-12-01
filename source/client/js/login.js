@@ -1,4 +1,3 @@
-// 1. Check Login Status, Protect Routes, and Bind Nav/Menu Guards on Page Load
 document.addEventListener('DOMContentLoaded', () => {
   checkLoginStatus();
   protectRoutes();
@@ -33,7 +32,6 @@ function setupProtectedNavLinks() {
   });
 }
 
-// Toggle user dropdown when clicking "Hi, <user_name>"
 function setupUserDropdownClick() {
   const dropdownBtn = document.getElementById('nav-username');
   const dropdownContent = document.querySelector('.user-dropdown-content');
@@ -75,13 +73,17 @@ if (loginForm) {
         localStorage.setItem('currentUser', JSON.stringify(data.user));
         const savedCart = localStorage.getItem(`cart_${data.user.user_id}`);
         if (savedCart) {
-            localStorage.setItem('cart', savedCart);
+          localStorage.setItem('cart', savedCart);
         } else {
-            localStorage.removeItem('cart'); // Start with an empty cart for new users
+          localStorage.removeItem('cart');
         }
         checkLoginStatus();
         closeLoginModal();
-        location.reload();
+        if (data.user.admin == 1){
+          window.location.href = '/pawshop/admin.html';
+        }else{
+          location.reload();
+        }
       } else {
         alert('Login failed: ' + (data.error || 'Invalid credentials'));
       }
@@ -98,48 +100,155 @@ function checkLoginStatus() {
   const loginBtn = document.getElementById('nav-login-btn');
   const userProfile = document.getElementById('nav-user-profile');
   const usernameDisplay = document.getElementById('nav-username');
+  const navbar = document.querySelector('.navbar');
   const sideMenuLinks = document.querySelector('.side-menu-links');
+  const standardLinks = ['home.html', 'products.html', 'about.html', 'transaction.html', 'cart.html'];
+  
+  // Get current path for active link checking
+  const currentPath = window.location.pathname;
 
   if (user) {
-    if (loginBtn) loginBtn.style.display = 'none';
-    if (userProfile) userProfile.style.display = 'inline-block';
-    if (usernameDisplay) usernameDisplay.textContent = `Hi, ${user.user_name}`;
+    document.body.classList.add('logged-in');
+    document.body.classList.remove('logged-out');
 
-    // Update side-menu: replace Login with Personal Information + Logout
-    if (sideMenuLinks) {
-      const existingLoginLi = sideMenuLinks.querySelector('a[onclick*="openLoginModal"]')?.parentElement;
-      if (existingLoginLi) {
-        existingLoginLi.remove();
+    if (loginBtn) {
+      loginBtn.style.setProperty('display', 'none', 'important');
+    }
+    if (userProfile) {
+      userProfile.style.setProperty('display', 'inline-block', 'important');
+    }
+    if (usernameDisplay) {
+      usernameDisplay.textContent = `Hi, ${user.user_name}`;
+    }
+
+    if (user.admin === 1) {
+      // --- ADMIN LOGGED IN ---
+      document.querySelectorAll('.navbar > a').forEach((link) => {
+        if (standardLinks.some((url) => link.href.includes(url))) {
+          link.style.display = 'none';
+        }
+      });
+
+      // Check which page we are on to set the active class
+      const isAdminPage = currentPath.includes('admin.html');
+      const isOrderPage = currentPath.includes('order_manage.html');
+
+      if (sideMenuLinks) {
+        sideMenuLinks.innerHTML = `
+          <li><a href="/pawshop/admin.html" class="${isAdminPage ? 'active' : ''}">Admin Panel</a></li>
+          <li><a href="/pawshop/order_manage.html" class="${isOrderPage ? 'active' : ''}">Order Management</a></li>
+          <li><a href="#" onclick="logoutUser(event)">Logout</a></li>
+        `;
       }
 
-      if (!document.getElementById('side-personal-info')) {
-        const personalLi = document.createElement('li');
-        personalLi.id = 'side-personal-info';
-        personalLi.innerHTML = `<a href="./profile.html">Personal Information</a>`;
-        sideMenuLinks.appendChild(personalLi);
+      if (navbar && !document.getElementById('nav-admin-link')) {
+        const rightEl = navbar.querySelector('.right');
+
+        const adminLink = document.createElement('a');
+        adminLink.id = 'nav-admin-link';
+        adminLink.href = '/pawshop/admin.html';
+        adminLink.textContent = 'Admin Panel';
+        // Add active class if on admin page
+        if (isAdminPage) adminLink.classList.add('active');
+
+        const orderLink = document.createElement('a');
+        orderLink.id = 'nav-order-link';
+        orderLink.href = '/pawshop/order_manage.html';
+        orderLink.textContent = 'Order Management';
+        // Add active class if on order page
+        if (isOrderPage) orderLink.classList.add('active');
+
+        if (rightEl) {
+          navbar.insertBefore(adminLink, rightEl);
+          navbar.insertBefore(orderLink, rightEl);
+        } else {
+          navbar.appendChild(adminLink);
+          navbar.appendChild(orderLink);
+        }
+      } else {
+         // If the links already exist, just update their active state
+         const existingAdmin = document.getElementById('nav-admin-link');
+         const existingOrder = document.getElementById('nav-order-link');
+         if (existingAdmin) {
+             if (isAdminPage) existingAdmin.classList.add('active');
+             else existingAdmin.classList.remove('active');
+         }
+         if (existingOrder) {
+             if (isOrderPage) existingOrder.classList.add('active');
+             else existingOrder.classList.remove('active');
+         }
       }
 
-      if (!document.getElementById('side-logout')) {
-        const logoutLi = document.createElement('li');
-        logoutLi.id = 'side-logout';
-        logoutLi.innerHTML = `<a href="#" onclick="logoutUser(event)">Logout</a>`;
-        sideMenuLinks.appendChild(logoutLi);
+    } else {
+      // --- CUSTOMER LOGGED IN ---
+      document.querySelectorAll('.navbar > a').forEach((link) => {
+        if (standardLinks.some((url) => link.href.includes(url))) {
+          link.style.display = 'block';
+        }
+      });
+
+      document.getElementById('nav-admin-link')?.remove();
+      document.getElementById('nav-order-link')?.remove();
+
+      // Set active class for customer pages in side menu
+      const isHome = currentPath.includes('home.html') || currentPath.endsWith('/');
+      const isProducts = currentPath.includes('products.html');
+      const isAbout = currentPath.includes('about.html');
+      const isTrans = currentPath.includes('transaction.html');
+      const isProfile = currentPath.includes('profile.html');
+      const isCart = currentPath.includes('cart.html');
+
+      if (sideMenuLinks) {
+        sideMenuLinks.innerHTML = `
+          <li><a href="./home.html" class="${isHome ? 'active' : ''}">Home</a></li>
+          <li><a href="./products.html" class="${isProducts ? 'active' : ''}">Products</a></li>
+          <li><a href="./about.html" class="${isAbout ? 'active' : ''}">About us</a></li>
+          <li><a href="./transaction.html" class="${isTrans ? 'active' : ''}">Transaction</a></li>
+          <li><a href="./profile.html" class="${isProfile ? 'active' : ''}">Personal Information</a></li>
+          <li><a href="./cart.html" class="${isCart ? 'active' : ''}">Cart</a></li>
+          <li><a href="#" onclick="logoutUser(event)">Logout</a></li>
+        `;
       }
     }
   } else {
-    if (loginBtn) loginBtn.style.display = 'inline-block';
-    if (userProfile) userProfile.style.display = 'none';
+    // --- USER IS LOGGED OUT ---
+    document.body.classList.add('logged-out');
+    document.body.classList.remove('logged-in');
 
-    // Restore Login in side-menu if logged out
-    if (sideMenuLinks) {
-      document.getElementById('side-personal-info')?.remove();
-      document.getElementById('side-logout')?.remove();
+    if (loginBtn) {
+      loginBtn.style.setProperty('display', 'inline-block', 'important');
+    }
+    if (userProfile) {
+      userProfile.style.setProperty('display', 'none', 'important');
+    }
+    if (usernameDisplay) {
+      usernameDisplay.textContent = 'Hi, User';
+    }
 
-      if (!sideMenuLinks.querySelector('a[onclick*="openLoginModal"]')) {
-        const loginLi = document.createElement('li');
-        loginLi.innerHTML = `<a href="#" onclick="openLoginModal(event)">Login</a>`;
-        sideMenuLinks.appendChild(loginLi);
+    document.getElementById('nav-admin-link')?.remove();
+    document.getElementById('nav-order-link')?.remove();
+
+    document.querySelectorAll('.navbar > a').forEach((link) => {
+      if (link.id !== 'nav-login-btn') {
+        link.style.display = 'block';
       }
+    });
+
+    const isHome = currentPath.includes('home.html') || currentPath.endsWith('/');
+    const isProducts = currentPath.includes('products.html');
+    const isAbout = currentPath.includes('about.html');
+    const isTrans = currentPath.includes('transaction.html');
+    const isCart = currentPath.includes('cart.html');
+
+    if (sideMenuLinks) {
+      sideMenuLinks.innerHTML = `
+        <li><a href="./home.html" class="${isHome ? 'active' : ''}">Home</a></li>
+        <li><a href="./products.html" class="${isProducts ? 'active' : ''}">Products</a></li>
+        <li><a href="./about.html" class="${isAbout ? 'active' : ''}">About us</a></li>
+        <li><a href="./transaction.html" class="${isTrans ? 'active' : ''}">Transaction</a></li>
+        <li><a href="#" onclick="openLoginModal(event)">Login</a></li>
+        <li><a href="./cart.html" class="${isCart ? 'active' : ''}">Cart</a></li>
+      `;
     }
   }
 }
@@ -159,9 +268,8 @@ function protectRoutes() {
 // 5. Handle Logout
 function logoutUser(event) {
   if (event) event.preventDefault();
-  const userString = localStorage.getItem('currentUser');
-  if (userString) {
-    const user = JSON.parse(userString);
+  const user = getCurrentUser();
+  if (user) {
     const currentCart = localStorage.getItem('cart');
     if (currentCart) {
       localStorage.setItem(`cart_${user.user_id}`, currentCart);
@@ -247,4 +355,3 @@ if (registerForm) {
     }
   });
 }
-

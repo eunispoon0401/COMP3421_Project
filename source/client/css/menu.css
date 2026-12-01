@@ -235,6 +235,22 @@
   display: block;
 }
 
+body.logged-in #nav-login-btn {
+  display: none !important;
+}
+
+body.logged-in #nav-user-profile {
+  display: inline-block !important;
+}
+
+body.logged-out #nav-login-btn {
+  display: block !important;
+}
+
+body.logged-out #nav-user-profile {
+  display: none !important;
+}
+
 
 
 

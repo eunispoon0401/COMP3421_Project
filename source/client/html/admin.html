@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Admin Dashboard - PawShop</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/pawshop/css/menu.css">
+    <link rel="stylesheet" href="/pawshop/css/login.css">
+    <link rel="stylesheet" href="/pawshop/css/admin.css">
+    <script src="/pawshop/js/login.js" defer></script>
+    <script src="/pawshop/js/admin.js" defer></script>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1><a href="./admin.html">🐾 PawShop Admin</a></h1>
+    </div>
+
+    <!-- Navigation (Reused from menu) -->
+    <input type="checkbox" id="menu-toggle" class="menu-toggle-checkbox">
+    <label for="menu-toggle" class="hamburger-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <nav class="side-menu">
+        <ul class="side-menu-links"></ul>
+    </nav>
+    <label for="menu-toggle" class="menu-overlay"></label>
+
+    <div class="navbar">
+        <a href="./home.html">Home</a>
+        <a href="./products.html">Product</a>
+        <a href="./about.html">About us</a>
+        <a href="./transaction.html">Transaction</a>
+        <a href="./cart.html" class="right"><i class="fa fa-shopping-cart" style="font-size:17px"></i></a>
+
+        <a href="#" class="right" id="nav-login-btn" onclick="openLoginModal(event)">Login</a>
+
+        <!-- User Dropdown -->
+        <div class="user-dropdown right" id="nav-user-profile" style="display: none;">
+            <button class="user-dropdown-btn" id="nav-username">Hi, User</button>
+            <div class="user-dropdown-content">
+                <a href="./profile.html">Personal Information</a>
+                <a href="#" onclick="logoutUser(event)">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- DESKTOP VIEW (Admin Table)-->
+    <div class="admin-container" id="desktop-view">
+        <div class="admin-header">
+            <h2>Manage Products</h2>
+            <button class="btn-add-product" onclick="openProductModal()">+ Add New Product</button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Product Name</th>
+                        <th>Price ($)</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-product-list">
+                    <!-- Products will be injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MOBILE WARNING (Hidden on PC)-->
+    <div id="mobile-warning">
+        <h2>Desktop Required</h2>
+        <p>For the best management experience, please use the Administration Dashboard on a desktop device.</p>
+    </div>
+
+    <!-- ADD/EDIT PRODUCT MODAL-->
+    <div id="login-modal" class="modal-overlay">
+        <!-- We reuse the login modal structure so your login.js works perfectly -->
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeLoginModal()">&times;</button>
+            <div id="login-container" class="auth-view-container">
+                <div class="auth-header">
+                    <h2>🐾 PawShop Login</h2>
+                    <p>Please enter your credentials to continue.</p>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="#" onclick="switchAuthView('register')">Sign up</a></p>
+                </div>
+            </div>
+            <div id="register-container" class="auth-view-container" style="display: none;">
+                <div class="auth-header">
+                    <h2>🐾 PawShop Sign Up</h2>
+                    <p>Create a new account to start shopping.</p>
+                </div>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="reg-name">Name</label>
+                        <input type="text" id="reg-name" required placeholder="Chan Tai Man">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" required placeholder="user@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-role">Role</label>
+                        <select id="reg-role" required>
+                            <option value="">Select Role</option>
+                            <option value="customer">Customer</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Account</button>
+                </form>
+                <div class="auth-footer">
+                    <p>Already have an account? <a href="#" onclick="switchAuthView('login')">Login</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Add/Edit Modal -->
+    <div id="product-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="closeProductModal()">&times;</button>
+            <div class="auth-header">
+                <h2 id="modal-title">Add New Product</h2>
+            </div>
+
+            <form id="product-form">
+                <input type="hidden" id="edit-product-id" value="">
+
+                <div class="form-group">
+                    <label for="prod-name">Product Name</label>
+                    <input type="text" id="prod-name" required placeholder="e.g. Premium Dog Food">
+                </div>
+                <div class="form-group">
+                    <label for="prod-price">Price ($)</label>
+                    <input type="number" id="prod-price" step="0.1" min="0" required placeholder="99.9">
+                </div>
+                <div class="form-group">
+                    <label for="prod-stock">Stock</label>
+                    <input type="number" id="prod-stock" min="0" required placeholder="50">
+                </div>
+                <div class="form-group">
+                    <label for="prod-category">Category</label>
+                    <select id="prod-category" required>
+                        <option value="C0000001">Pet Toy</option>
+                        <option value="C0000002">Pet Food</option>
+                        <option value="C0000003">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prod-image">Image URL (Optional)</label>
+                    <input type="url" id="prod-image" placeholder="https://...">
+                </div>
+
+                <button type="submit" class="btn-submit" id="save-product-btn">Save Product</button>
+            </form>
+        </div>
+    </div>
+
+     <button onclick="topFunction()" id="myBtn" title="Go to top">Top</button>
+
+</body>
+
+</html>

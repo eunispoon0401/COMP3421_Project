@@ -133,9 +133,22 @@
 
     </div>
   </div>
-  <div id="cart-record" class="cart-record">
+  <div id="cart-record" class="cart">
     <h2>Cart Records</h2>
     <div id="cart-list"></div>
+  </div>
+  <div id="checkout-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="model-img">🐾</div>
+      <h2>Confirm Order</h2>
+      <p>Are you sure you want to place this order?</p>
+
+      <div style="display: flex; gap: 10px; justify-content: center;">
+        <button onclick="closeCheckoutModal()" class="btn-cancel">Cancel</button>
+        <button onclick="confirmCheckout()" id="confirm-checkout-btn" class="btn-submit"
+          style="width: auto; padding: 10px 25px;">Yes, Checkout</button>
+      </div>
+    </div>
   </div>
   <button onclick="topFunction()" id="myBtn" title="Go to top">Top</button>
 
