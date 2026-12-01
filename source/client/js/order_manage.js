@@ -4,13 +4,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Verify Admin Access
     const userString = localStorage.getItem('currentUser');
     if (!userString) {
-        window.location.href = '/pawshop/html/home.html';
+        window.location.href = '/pawshop/home.html';
         return;
     }
     const user = JSON.parse(userString);
     if (user.admin !== 1) {
         alert('Access Denied. You are not an admin.');
-        window.location.href = '/pawshop/html/home.html';
+        window.location.href = '/pawshop/home.html';
         return;
     }
 
