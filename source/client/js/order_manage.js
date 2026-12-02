@@ -18,6 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setupFilters();
 });
 
+// Check whether all items belonging to the current supplier in this order are done
+function isSupplierOrderCompleted(order) {
+    const items = Array.isArray(order.items) ? order.items : [];
+    if (items.length === 0) return order.status === 1;
+    return items.every(item => Number(item.status) === 1);
+}
+
 // Setup Filter Listener
 function setupFilters() {
     const statusFilter = document.getElementById('filter-status');
@@ -43,10 +50,9 @@ async function loadOrders() {
         if (!response.ok) throw new Error('Failed to fetch orders');
 
         const data = await response.json();
-        allOrders = data.data;
+        allOrders = data.data || [];
 
         renderOrders();
-
     } catch (error) {
         console.error(error);
         orderList.innerHTML = '<p>Error loading orders.</p>';
@@ -58,11 +64,14 @@ function renderOrders() {
     const orderList = document.getElementById('order-list');
     const filterValue = document.getElementById('filter-status')?.value || 'all';
 
-    // Filter the orders based on the dropdown
+    // Filter based on this supplier's completion state (1 = Completed, 0 = Pending)
     let filteredOrders = allOrders;
     if (filterValue !== 'all') {
-        const statusToMatch = parseInt(filterValue);
-        filteredOrders = allOrders.filter(order => order.status === statusToMatch);
+        const statusToMatch = parseInt(filterValue, 10);
+        filteredOrders = allOrders.filter(order => {
+            const supplierDone = isSupplierOrderCompleted(order) ? 1 : 0;
+            return supplierDone === statusToMatch;
+        });
     }
 
     if (filteredOrders.length === 0) {
@@ -70,11 +79,9 @@ function renderOrders() {
         return;
     }
 
-    // Generate HTML
     orderList.innerHTML = filteredOrders.map(order => {
-        const isCompleted = order.status === 1;
+        const isCompleted = isSupplierOrderCompleted(order);
 
-        // Format Dates
         const orderDate = new Date(order.trans_time.replace(' ', 'T') + 'Z').toLocaleString(undefined, {
             year: 'numeric',
             month: 'short',
@@ -86,10 +93,10 @@ function renderOrders() {
 
         const finishedDate = isCompleted ? new Date().toLocaleDateString() : '';
 
-        // Render product lines with images
-        const itemsHtml = order.items.map(item => {
+        const itemsHtml = (order.items || []).map(item => {
             const fallbackImg = 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop';
             const imgSrc = (item.image_url && item.image_url.trim() !== '') ? item.image_url : fallbackImg;
+            const itemDone = Number(item.status) === 1;
 
             return `
         <div class="order-item-row">
@@ -97,12 +104,11 @@ function renderOrders() {
             <img src="${imgSrc}" alt="${item.product_name}" class="order-item-img">
             <span class="item-name">${item.product_name}</span>
           </div>
-          <div class="item-qty">Qty: ${item.quantity}</div>
+          <div class="item-qty">Qty: ${item.quantity} · ${itemDone ? 'Done' : 'Pending'}</div>
         </div>
       `;
         }).join('');
 
-        // Render Card
         return `
       <div class="order-card">
         <div class="order-header">
@@ -130,7 +136,7 @@ function renderOrders() {
     }).join('');
 }
 
-// Mark Order as Done
+// Mark Supplier's Items in Transaction as Done
 async function markAsDone(trans_id) {
     const user = JSON.parse(localStorage.getItem('currentUser'));
 
@@ -146,7 +152,7 @@ async function markAsDone(trans_id) {
         });
 
         if (response.ok) {
-            loadOrders();
+            await loadOrders();
         } else {
             const data = await response.json();
             alert('Error: ' + (data.error || 'Failed to update order'));
@@ -157,7 +163,7 @@ async function markAsDone(trans_id) {
     }
 }
 
-//top button
+// Top button
 let mybutton = document.getElementById("myBtn");
 
 window.onscroll = function () { scrollFunction() };
