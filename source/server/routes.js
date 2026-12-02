@@ -360,7 +360,8 @@ router.post('/admin/products/add', adminAuth, (req, res) => {
     }
     const product_id = genId(db, 'P', 'Product', 'product_id');
     db.prepare(`
-      INSERT INTO Product (product_id, product_name, price, stock, image_url, category_id, supplier_id) VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO Product (product_id, product_name, price, stock, image_url, category_id, supplier_id) 
+      VALUES (?, ?, ?, ?, ?, ?, ?)
       `).run(product_id, product_name, Number(price), Number(stock), image_url || '', category_id, supplier_id);
       res.status(201).json({ message: 'Product added successfully', data: { product_id } });
   } catch(error) {
@@ -449,7 +450,7 @@ router.post('/admin/orders/list', adminAuth, (req, res) => {
 
     const result = orders.map(t => {
       const items = db.prepare(`
-        SELECT i.quantity, i.unit_price, i.status, p.product_name, p.image_url
+        SELECT i.quantity, i.unit_price, i.status, i.finish_date, p.product_name, p.image_url
         FROM Item i
         JOIN Product p ON i.product_id = p.product_id
         WHERE i.trans_id = ? AND p.supplier_id = ?
@@ -487,12 +488,12 @@ router.post('/admin/orders/update', adminAuth, (req, res) => {
     }
 
     if (product_id) {
-      db.prepare('UPDATE Item SET status = ? WHERE trans_id = ? AND product_id = ?')
+      db.prepare('UPDATE Item SET status = ?, finish_date = CURRENT_TIMESTAMP WHERE trans_id = ? AND product_id = ?')
         .run(status, trans_id, product_id);
     } else {
       db.prepare(`
         UPDATE Item 
-        SET status = ? 
+        SET status = ?, finish_date = CURRENT_TIMESTAMP
         WHERE trans_id = ? AND product_id IN (
           SELECT product_id FROM Product WHERE supplier_id = ?
         )
@@ -501,7 +502,9 @@ router.post('/admin/orders/update', adminAuth, (req, res) => {
 
     // changing status of transaction if all product is completed
     const pending = db.prepare(`
-      SELECT COUNT(*) AS count FROM Item WHERE trans_id = ? AND status = 0
+      SELECT COUNT(*) AS count 
+      FROM Item 
+      WHERE trans_id = ? AND status = 0
       `).get(trans_id);
 
       if (pending.count === 0) {

@@ -47,5 +47,6 @@ CREATE TABLE Item (
     quantity INTEGER NOT NULL CHECK(quantity > 0), 
     unit_price REAL NOT NULL CHECK(unit_price >= 0 AND unit_price = ROUND(unit_price, 1)), -- price of product when user pay
     status INTEGER NOT NULL DEFAULT 0 CHECK(status IN (0, 1)), -- 0 = Pending, 1 = Completed
+    finish_date DATETIME,
     PRIMARY KEY (trans_id, product_id));
 

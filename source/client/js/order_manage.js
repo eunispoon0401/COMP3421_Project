@@ -91,7 +91,23 @@ function renderOrders() {
             second: '2-digit',
         });
 
-        const finishedDate = isCompleted ? new Date().toLocaleDateString() : '';
+        let finishedDate = '';
+        if (isCompleted && order.items && order.items.length > 0) {
+        const completedItem = order.items.find(i => i.finish_date);
+        if (completedItem) {
+            const dateObj = new Date(completedItem.finish_date.replace(' ', 'T') + 'Z');
+            finishedDate = dateObj.toLocaleString(undefined, {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+        } else {
+            finishedDate = 'Completed';
+        } 
+    }
+
 
         const itemsHtml = (order.items || []).map(item => {
             const fallbackImg = 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop';
