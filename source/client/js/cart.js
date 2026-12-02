@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const userString = localStorage.getItem('currentUser');
+
+  renderCart();
   
   const user = JSON.parse(userString);
   if (user.admin == 1) {
@@ -8,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  renderCart();
 });
 
 function renderCart() {

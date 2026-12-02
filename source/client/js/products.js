@@ -7,6 +7,10 @@ const MAX_PRICE_LIMIT = 999;
 document.addEventListener('DOMContentLoaded', () => {
   const userString = localStorage.getItem('currentUser');
 
+  setupFilters();
+  initPriceRangeSlider();
+  checkUrlAndLoad();
+  
   const user = JSON.parse(userString);
   if (user.admin == 1) {
     alert('Access Denied. Admins cannot access the products page.');
@@ -14,9 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  setupFilters();
-  initPriceRangeSlider();
-  checkUrlAndLoad();
 });
 
 function checkUrlAndLoad() {

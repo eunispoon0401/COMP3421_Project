@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const userString = localStorage.getItem('currentUser');
-
+  loadTopProducts();
   const user = JSON.parse(userString);
   if (user.admin == 1) {
     alert('Access Denied. Admins cannot access the home page.');
@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  loadTopProducts();
 });
 
 const FALLBACK_PRODUCT_IMAGE =

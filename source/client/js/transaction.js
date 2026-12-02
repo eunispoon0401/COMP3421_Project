@@ -2,14 +2,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const userString = localStorage.getItem('currentUser');
 
   const user = JSON.parse(userString);
+
+  loadTransactionHistory();
+  setupFilters();
+
   if (user.admin == 1) {
     alert('Access Denied. Admins cannot access the transaction page.');
     window.location.href = '/pawshop/admin.html';
     return;
   }
-
-  loadTransactionHistory();
-  setupFilters();
 });
 
 function setupFilters() {
