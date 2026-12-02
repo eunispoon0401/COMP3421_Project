@@ -93,20 +93,21 @@ function renderOrders() {
 
         let finishedDate = '';
         if (isCompleted && order.items && order.items.length > 0) {
-        const completedItem = order.items.find(i => i.finish_date);
-        if (completedItem) {
-            const dateObj = new Date(completedItem.finish_date.replace(' ', 'T') + 'Z');
-            finishedDate = dateObj.toLocaleString(undefined, {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        } else {
-            finishedDate = 'Completed';
-        } 
-    }
+            const completedItem = order.items.find(i => i.finish_date);
+            if (completedItem) {
+                const dateObj = new Date(completedItem.finish_date.replace(' ', 'T') + 'Z');
+                finishedDate = dateObj.toLocaleString(undefined, {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            } else {
+                finishedDate = 'Completed';
+            }
+        }
 
 
         const itemsHtml = (order.items || []).map(item => {
@@ -142,7 +143,8 @@ function renderOrders() {
         </div>
 
         <div class="order-footer">
-          ${isCompleted
+            <div class="order-id">Transaction ID: ${order.trans_id}</div>
+            ${isCompleted
                 ? `<div class="finished-date">Finished: ${finishedDate}</div>`
                 : `<button class="btn-done" onclick="markAsDone('${order.trans_id}')">Mark as Done</button>`
             }
