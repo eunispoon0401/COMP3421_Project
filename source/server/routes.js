@@ -241,7 +241,7 @@ router.post('/transaction', auth,(req, res) => {
     }
     const result = transaction.map( t => {
       const item = db.prepare(`
-        SELECT i.quantity, i.unit_price, p.product_name, p.image_url 
+        SELECT i.quantity, i.unit_price, i.status, p.product_name, p.image_url 
         FROM Item i
         JOIN Product p ON i.product_id = p.product_id
         WHERE i.trans_id = ?
@@ -449,7 +449,7 @@ router.post('/admin/orders/list', adminAuth, (req, res) => {
 
     const result = orders.map(t => {
       const items = db.prepare(`
-        SELECT i.quantity, i.unit_price, p.product_name, p.image_url
+        SELECT i.quantity, i.unit_price, i.status, p.product_name, p.image_url
         FROM Item i
         JOIN Product p ON i.product_id = p.product_id
         WHERE i.trans_id = ? AND p.supplier_id = ?
@@ -467,7 +467,7 @@ router.post('/admin/orders/list', adminAuth, (req, res) => {
 
 // Admin: turn order from pending to complete
 router.post('/admin/orders/update', adminAuth, (req, res) => {
-  const { trans_id, status } = req.body;
+  const { trans_id, product_id, status } = req.body;
   const supplier_id = req.user.user_id;
 
   if (!trans_id || (status !== 0 && status !== 1)) {
@@ -478,7 +478,7 @@ router.post('/admin/orders/update', adminAuth, (req, res) => {
     const hasAuthority = db.prepare(`
       SELECT 1 FROM Item i
       JOIN Product p ON i.product_id = p.product_id
-      WHERE i.trans_id = ? AND p.supplier_id = ?
+      WHERE i.trans_id = ?  AND p.supplier_id = ?
       LIMIT 1
     `).get(trans_id, supplier_id);
 
@@ -486,7 +486,28 @@ router.post('/admin/orders/update', adminAuth, (req, res) => {
       return res.status(403).json({ error: 'Unauthorized to modify this order' });
     }
 
-    db.prepare('UPDATE Trans SET status = ? WHERE trans_id = ?').run(status, trans_id);
+    if (product_id) {
+      db.prepare('UPDATE Item SET status = ? WHERE trans_id = ? AND product_id = ?')
+        .run(status, trans_id, product_id);
+    } else {
+      db.prepare(`
+        UPDATE Item 
+        SET status = ? 
+        WHERE trans_id = ? AND product_id IN (
+          SELECT product_id FROM Product WHERE supplier_id = ?
+        )
+      `).run(status, trans_id, supplier_id);
+    }
+
+    // changing status of transaction if all product is completed
+    const pending = db.prepare(`
+      SELECT COUNT(*) AS count FROM Item WHERE trans_id = ? AND status = 0
+      `).get(trans_id);
+
+      if (pending.count === 0) {
+        db.prepare('UPDATE Trans SET status = 1 WHERE trans_id = ?').run(trans_id)
+      }
+
     res.json({ message: 'Order status updated successfully', data: { trans_id, status } });
   } catch (error) {
     console.error('Admin update order error:', error);
