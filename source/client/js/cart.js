@@ -1,9 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const userString = localStorage.getItem('currentUser');
-  if (!userString) {
-    window.location.href = '/pawshop/home.html';
-    return;
-  }
+  
   const user = JSON.parse(userString);
   if (user.admin == 1) {
     alert('Access Denied. Admins cannot access the cart page.');
