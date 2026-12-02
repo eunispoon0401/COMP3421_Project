@@ -273,6 +273,8 @@ function logoutUser(event) {
     const currentCart = localStorage.getItem('cart');
     if (currentCart) {
       localStorage.setItem(`cart_${user.user_id}`, currentCart);
+    }else{
+      localStorage.removeItem(`cart_${user.user_id}`);
     }
   }
   localStorage.removeItem('currentUser');
