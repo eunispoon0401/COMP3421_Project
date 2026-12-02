@@ -251,7 +251,30 @@ body.logged-out #nav-user-profile {
   display: none !important;
 }
 
+/* top button */
+#myBtn {
+  display: none;
+  position: fixed;
+  bottom: 70px;
+  right: 10px;
+  z-index: 99999;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: none;
+  outline: none;
+  background-color: transparent;
+  color: #b06a00;
+  cursor: pointer;
+  padding: 10px 20px;
+  border: 2px solid #b06a00;
+  border-radius: 20px;
+  transform: all 0.5s ease;
+}
 
+#myBtn:hover {
+  background-color: #b06a00;
+  color: white;
+}
 
 
 @media (min-width: 769px) {
@@ -261,61 +284,10 @@ body.logged-out #nav-user-profile {
   .menu-overlay {
     display: none !important;
   }
-
-  /* top button */
-  #myBtn {
-    display: none;
-    position: fixed;
-    bottom: 20px;
-    right: 30px;
-    z-index: 99999;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border: none;
-    outline: none;
-    background-color: transparent;
-    color: #b06a00;
-    cursor: pointer;
-    padding: 15px 30px;
-    border: 2px solid #b06a00;
-    border-radius: 20px;
-    transform: all 0.5s ease;
-  }
-
-  #myBtn:hover {
-    background-color: #b06a00;
-    color: white;
-  }
 }
 
 @media (max-width: 768px) {
   .navbar {
     display: none !important;
   }
-
-  /* top button */
-  #myBtn {
-    display: none;
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 99999;
-    font-size: 1.1rem;
-    font-weight: bold;
-    border: none;
-    outline: none;
-    background-color: transparent;
-    color: #b06a00;
-    cursor: pointer;
-    padding: 10px 20px;
-    border: 2px solid #b06a00;
-    border-radius: 20px;
-    transform: all 0.5s ease;
-  }
-
-  #myBtn:hover {
-    background-color: #b06a00;
-    color: white;
-  }
-
 }
