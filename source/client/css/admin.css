@@ -136,7 +136,6 @@
 /* Deleted/Inactive Product Style */
 .product-row.inactive {
     background-color: #f0f0f0;
-    opacity: 0.6;
 }
 
 .product-row.inactive td {
@@ -145,6 +144,7 @@
 
 .product-row.inactive img {
     filter: grayscale(100%);
+    opacity: 0.6;
 }
 
 .badge-inactive {
@@ -154,6 +154,7 @@
     border-radius: 12px;
     font-size: 0.8rem;
     font-weight: bold;
+    opacity: 0.6;
 }
 
 /* Resume Button */
