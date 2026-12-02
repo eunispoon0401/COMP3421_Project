@@ -434,6 +434,30 @@ router.delete('/admin/products/:product_id', adminAuth, (req, res) =>{
   }
 });
 
+// Admin: resume product
+router.put('/admin/products/:product_id/resume', adminAuth, (req, res) => {
+  const { product_id } = req.params;
+  const supplier_id = req.user.user_id;
+
+  try {
+    const product = db.prepare('SELECT * FROM Product WHERE product_id = ? AND supplier_id = ?').get(product_id, supplier_id);
+    
+    if (!product) {
+      return res.status(404).json({ error: 'Product not found' });
+    }
+    if (product.is_active === 1) {
+      return res.status(400).json({ error: 'Product is already active' });
+    }
+
+    db.prepare('UPDATE Product SET is_active = 1 WHERE product_id = ?').run(product_id);
+    
+    res.json({ message: 'Product resumed successfully' });
+  } catch (error) {
+    console.error('Admin resume product error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // Admin: get orders
 router.post('/admin/orders/list', adminAuth, (req, res) => {
   const supplier_id = req.user.user_id;

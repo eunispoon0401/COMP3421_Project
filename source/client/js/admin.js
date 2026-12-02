@@ -69,6 +69,17 @@ function renderTable() {
         const fallbackImg = 'https://images.unsplash.com/photo-1560743173-567a3b5658b1?q=80&w=2069&auto=format&fit=crop';
         const imgSrc = (prod.image_url && prod.image_url.trim() !== '') ? prod.image_url : fallbackImg;
 
+        // Determine buttons based on status
+        let actionButtons = '';
+        if (isInactive) {
+            actionButtons = `<button class="btn-resume" onclick="resumeProduct('${prod.product_id}')">Resume</button>`;
+        } else {
+            actionButtons = `
+                <button class="btn-edit" onclick="openProductModal('${prod.product_id}')">Edit</button>
+                <button class="btn-delete" onclick="deleteProduct('${prod.product_id}')">Delete</button>
+            `;
+        }
+
         return `
       <tr class="product-row ${isInactive ? 'inactive' : ''}">
         <td><img src="${imgSrc}" alt="Product"></td>
@@ -81,8 +92,7 @@ function renderTable() {
                 : '<span style="color: green; font-weight: bold;">Active</span>'}
         </td>
         <td>
-          <button class="btn-edit" onclick="openProductModal('${prod.product_id}')" ${isInactive ? 'disabled' : ''}>Edit</button>
-          <button class="btn-delete" onclick="deleteProduct('${prod.product_id}')" ${isInactive ? 'disabled' : ''}>Delete</button>
+          ${actionButtons}
         </td>
       </tr>
     `;
@@ -193,6 +203,31 @@ async function deleteProduct(productId) {
         } else {
             const data = await response.json();
             alert('Error: ' + (data.error || 'Failed to delete product'));
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Network error.');
+    }
+}
+
+// Resume Product
+async function resumeProduct(productId) {
+    if (!confirm('Are you sure you want to resume this product?')) return;
+
+    const user = JSON.parse(localStorage.getItem('currentUser'));
+
+    try {
+        const response = await fetch(`/pawshop/api/admin/products/${productId}/resume`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ user_id: user.user_id })
+        });
+
+        if (response.ok) {
+            loadAdminProducts();
+        } else {
+            const data = await response.json();
+            alert('Error: ' + (data.error || 'Failed to resume product'));
         }
     } catch (error) {
         console.error(error);

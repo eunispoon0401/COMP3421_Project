@@ -156,6 +156,23 @@
     font-weight: bold;
 }
 
+/* Resume Button */
+.btn-resume {
+    padding: 6px 12px;
+    background-color: #cd7d01;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    margin-right: 5px;
+    transition: opacity 0.2s;
+}
+
+.btn-resume:hover {
+    opacity: 0.8;
+}
+
 /* device warning */
 #mobile-warning {
     display: none;
