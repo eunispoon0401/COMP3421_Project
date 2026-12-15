@@ -1,11 +1,105 @@
 # COMP3421_Project
+PawShop is a full-stack e-commerce web application built for pet owners and pet supply vendors. Customers can browse and filter pet products by keywords, category, and price range, manage their shopping cart, place orders, and view their transaction history. Store administrators/suppliers can manage their product catalog (add, edit, delete, and resume items) and track or fulfill customer orders.
 # Project Overview
-  Pet owners often struggle to find a centralized platform for purchasing pet products efficiently. To address this issue, PawShop presents a comprehensive e-commerce web application designed to bridge the gap between pet owners and product suppliers. For pet owners, this platform allows users to browse the catalog, search products by category or name, add products to cart and complete a checkout. User can also create accounts, authenticate logins, and review their purchase history. For product suppliers, they can work on the administrator’s view. Administrator can add and delete products, monitor inventory levels, and track customer orders efficiently.
+### Tech stack
+*  **frontend**: Vanilla HTML5, CSS3, JavaScript(ES6+), Font Awesome 4
+*  **backend**:  Node.js, Express.js
+*  **Database**: SQLite3 via `better-sqlite3`
+
+### Key Features
+1.  **Authentication**: User registration and login supporting two roles -- customer (`admin == 0`) and admin/supplier (`admin == 1`)
+2.  **Product Discovery**: Keyword search, category filtering, and price ranged slider are provided
+3.  **Shopping Cart & Checkout**: Persistent per-user cart stored in `localStorage`, quantity controls, stock validation, and transactional order creation.
+4.  **Order & Inventory Management**: Suppliers can create, update, delete (`is_active = 0`), and resume (`is_active = 1`) their products, and mark their order items as completed. A multi-supplier transaction automatically transitions to `Completed` once all items in the order are marked done.
+
+### Project Structure
+```text
+├── source/
+│   ├── client/
+│   │   ├── css/            # Stylesheets (menu.css, login.css, home.css, product.css, cart.css, etc.)
+│   │   ├── html/           # Frontend pages (home.html, products.html, about.html, cart.html, transaction.html, profile.html, admin.html, order_manage.html)
+│   │   └── js/             # Client-side logic (login.js, home.js, products.js, cart.js, transaction.js, profile.js, admin.js, order_manage.js)
+│   ├── database/
+│       ├── database.db     # SQLite database file
+│   │   ├── schema.sql
+│   │   ├── seed.sql
+│   └── server/
+│       ├── database.js     # SQLite connection & schema initialization
+│       ├── package-lock.json
+│       ├── package.json
+│       ├── routes.js       # REST API endpoints (/pawshop/api/...)
+│       └── server.js       # Express static & API server
+├── ai-use.md
+├── README.md
+└── user.record.txt       # store sample test account detail
+```
 # Prerequisites
+Install the following tools before setting up the project:
+*  Node.js
+*  npm
+*  Build Tools(for `better-sqlite3`): Python 3 and C++ complier
 # Install
+1.  **clone the repository**:
+    ```bash
+    git clone
+    ```
+2.  **install dependenices**:
+    ```bash
+    cd source/server
+    npm install
+    ```
 # Environment Variables
+By default, the router runs on port 3000, and connect directly with local SQLite database file (`source/server/database.db`)<br>
+If you configure a `.env` file in the server directory, use the following variables:
+```env
+PORT=3000
+DB_PATH=./database.db
+```
 # Database setup
+PawShop uses SQLite (`better-sqlite3`) with five core tables:
+* `Users` (`user_id`, `user_name`, `email`, `password`, `admin`)
+* `Category` (`category_id`, `category_name` — `C0000001`: Pet Toy, `C0000002`: Pet Food, `C0000003`: Other)
+* `Product` (`product_id`, `product_name`, `price`, `stock`, `image_url`, `category_id`, `supplier_id`, `is_active`)
+* `Trans` (`trans_id`, `user_id`, `total_price`, `trans_time`, `status`)
+* `Item` (`trans_id`, `product_id`, `quantity`, `unit_price`, `status`, `finish_date`)
+
+Using the 
 # Run
+1.  **Start the express server**
+    ```bash
+    cd source/server
+    node server.js
+    ```
+2.  **Verify the server is running**:<br>
+    Ensure you can see
+    ```bash
+    Database initialized
+    server running at http://localhost:3000/pawshop
+    ```
+    or
+    ```bash
+    Database is already exist
+    server running at http://localhost:3000/pawshop
+    ```
+    in the console
+3.  **Open the application in your browser**: Navigate to http://localhost:3000/pawshop
 # Test Accounts
+The pre-seeded database includes the following accounts (all passwords are stored as `bcrypt` hashes):
+
+| Role | User ID | Name | Email | Password |
+| :--- | :--- | :--- | :--- | :--- |
+| **Customer** | `U0000002` | Mary | `marym030811@gmail.com` | *(See user_record.txt / register new)* |
+| **Customer** | `U0000003` | Chris Wong | `chriswong0826@gmail.com` | *(See user_record.txt / register new)* |
+| **Admin / Supplier** | `U0000001` | Love Pet | `lovepet1010@gmail.com` | *(See user_record.txt / register new)* |
+| **Admin / Supplier** | `U0000004` | Pet Shop | `ePetShop@gmail.com` | *(See user_record.txt / register new)* |
+
+> **Tip:** You can also create a new **Customer** or **Admin** account anytime using the **Sign up** modal on the website, which immediately hashes your password and stores the account in `Users`.
 # Deployment URL
+*  Local Develop URL: http://localhost:3000/pawshop
+*  Public URL:  
 # Known limitations
+1.  **Client-Side Session Storage (`localStorage`)**: User session state (`currentUser`) and shopping cart items are stored in browser `localStorage` rather than HTTP-only cookies or JWTs. Clearing browser storage logs the user out, and API requests authenticate via the submitted `user_id`.
+2.  **External Image URLs**: Product images rely on external URLs rather than local file uploads; broken or empty links fall back to a default placeholder image.
+3.  **Simulated Checkout**: Clicking **Checkout** validates stock and creates a transaction record directly in SQLite without integrating a third-party payment gateway.
+
+
