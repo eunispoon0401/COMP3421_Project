@@ -2,31 +2,54 @@ const Database = require("better-sqlite3");
 const fs = require("fs");
 const path = require("path");
 
-const dbName = "database.db";
-const dbPath = path.join(__dirname, "../database", dbName);
+const isTest = process.env.NODE_ENV === "test";
 
-const newDatabse = !fs.existsSync(dbPath);
+const schemaPath = path.join(__dirname, "../database", "schema.sql");
+const seedPath = path.join(__dirname, "../database", "seed.sql");
 
-const db = new Database(dbPath);
-db.pragma("foreign_keys = ON");
+let db;
 
-if (newDatabse) {
-    console.log("Initializing database...");
-    try {
-        const schemaPath = path.join(__dirname, "../database", "schema.sql");
-        const schemaContent = fs.readFileSync(schemaPath, "utf8");
-        db.exec(schemaContent);
+if (isTest) {
+    // test mode
+    db = new Database(":memory:");
+    db.pragma("foreign_keys = ON");
 
-        const seedPath = path.join(__dirname, "../database", "seed.sql");
-        const seedContent = fs.readFileSync(seedPath, "utf8");
-        db.exec(seedContent);
+    const schemaContent = fs.readFileSync(schemaPath, "utf8");
+    db.exec(schemaContent); 
 
-        console.log("Database initialized");
-    } catch (error) {
-        console.log("Database initialize fail: ", error.message);
-    }
+    console.log("[test] in-memory database initialized");
+
 } else {
-    console.log("Database is already exist");
-}
 
+    const dbName = "database.db";
+    const dbPath = path.join(__dirname, "../database", dbName);
+
+    const newDatabse = !fs.existsSync(dbPath);
+
+    db = new Database(dbPath);
+    db.pragma("foreign_keys = ON");
+
+    if (newDatabse) {
+        console.log("Initializing database...");
+        try {
+            const schemaContent = fs.readFileSync(schemaPath, "utf8");
+            db.exec(schemaContent);
+
+            const seedContent = fs.readFileSync(seedPath, "utf8");
+            db.exec(seedContent);
+
+            console.log("Database initialized");
+        } catch (error) {
+            console.log("Database initialize fail: ", error.message);
+            db.close();
+            if (fs.existsSync(dbPath)) {
+                fs.unlinkSync(dbPath);
+                console.log("Removed incomplete database file");
+            }
+            throw error;   
+        }
+    } else {
+        console.log("Database is already exist");
+    }
+}
 module.exports = db;

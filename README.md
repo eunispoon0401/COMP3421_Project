@@ -20,18 +20,27 @@ PawShop is a full-stack e-commerce web application built for pet owners and pet 
 │   │   ├── html/           # Frontend pages (home.html, products.html, about.html, cart.html, transaction.html, profile.html, admin.html, order_manage.html)
 │   │   └── js/             # Client-side logic (login.js, home.js, products.js, cart.js, transaction.js, profile.js, admin.js, order_manage.js)
 │   ├── database/
-│       ├── database.db     # SQLite database file
+│   │   ├── database.db     # SQLite database file
 │   │   ├── schema.sql
 │   │   ├── seed.sql
 │   └── server/
-│       ├── database.js     # SQLite connection & schema initialization
+|       ├── tests/          # Automated test
+│       │   ├── admin.test.js
+│       │   ├── auth.test.js
+│       │   ├── helpers.js
+│       │   ├── order.test.js
+│       │   ├── product.test.js
+│       │   └── transaction.test.js
+│       ├── .env.example
+│       ├── app.js           # Express app definition (exported for testing)
+│       ├── database.js      # SQLite connection & schema initialization
 │       ├── package-lock.json
 │       ├── package.json
-│       ├── routes.js       # REST API endpoints (/pawshop/api/...)
-│       └── server.js       # Express static & API server
+│       ├── routes.js        # REST API endpoints (/pawshop/api/...)
+│       └── server.js        # Server entry point (app.listen)
 ├── ai-use.md
 ├── README.md
-└── user.record.txt       # store sample test account detail
+└── user_record.txt         # store sample test account detail
 ```
 # Prerequisites
 Install the following tools before setting up the project:
@@ -41,7 +50,7 @@ Install the following tools before setting up the project:
 # Install
 1.  **clone the repository**:
     ```bash
-    git clone
+    git clone https://github.com/eunispoon0401/COMP3421_Project
     ```
 2.  **install dependenices**:
     ```bash
@@ -62,8 +71,7 @@ PawShop uses SQLite (`better-sqlite3`) with five core tables:
 * `Product` (`product_id`, `product_name`, `price`, `stock`, `image_url`, `category_id`, `supplier_id`, `is_active`)
 * `Trans` (`trans_id`, `user_id`, `total_price`, `trans_time`, `status`)
 * `Item` (`trans_id`, `product_id`, `quantity`, `unit_price`, `status`, `finish_date`)
-
-Using the 
+The database is auto-initialised on the first `node server.js` if `database.db` does not exist; `schema.sql` and `seed.sql` are executed automatically.
 # Run
 1.  **Start the express server**
     ```bash
@@ -94,6 +102,26 @@ The pre-seeded database includes the following accounts (all passwords are store
 | **Admin / Supplier** | `U0000004` | Pet Shop | `ePetShop@gmail.com` | *(See user_record.txt / register new)* |
 
 > **Tip:** You can also create a new **Customer** or **Admin** account anytime using the **Sign up** modal on the website, which immediately hashes your password and stores the account in `Users`.
+## Run Tests
+Automated tests cover the core API and business rules (authentication, product filtering, order creation and stock deduction, admin permissions, and transaction history). Tests run against an in-memory SQLite database, so they do not touch `database.db`.
+### Install test dependencies
+```bash
+cd source/server
+npm install
+```
+# Run
+```bash
+cd source/server
+npm test
+```
+# Expected Ouput
+```text
+ℹ tests 25
+ℹ suites 5
+ℹ pass 25
+ℹ fail 0
+```
+A full pass means all 25 test cases across 5 suites (Auth, Products, Orders, Admin, Transaction) succeeded.
 # Deployment URL
 *  Local Develop URL: http://localhost:3000/pawshop
 *  Public URL:  
