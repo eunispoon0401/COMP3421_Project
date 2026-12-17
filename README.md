@@ -102,19 +102,19 @@ The pre-seeded database includes the following accounts (all passwords are store
 | **Admin / Supplier** | `U0000004` | Pet Shop | `ePetShop@gmail.com` | *(See user_record.txt / register new)* |
 
 > **Tip:** You can also create a new **Customer** or **Admin** account anytime using the **Sign up** modal on the website, which immediately hashes your password and stores the account in `Users`.
-## Run Tests
+# Run Tests
 Automated tests cover the core API and business rules (authentication, product filtering, order creation and stock deduction, admin permissions, and transaction history). Tests run against an in-memory SQLite database, so they do not touch `database.db`.
 ### Install test dependencies
 ```bash
 cd source/server
 npm install
 ```
-# Run
+### Run
 ```bash
 cd source/server
 npm test
 ```
-# Expected Ouput
+### Expected Ouput
 ```text
 ℹ tests 25
 ℹ suites 5
@@ -122,6 +122,15 @@ npm test
 ℹ fail 0
 ```
 A full pass means all 25 test cases across 5 suites (Auth, Products, Orders, Admin, Transaction) succeeded.
+### Test coverage summary
+| Suite | Cases | What is verified |
+| :--- | :---: | :--- |
+| `auth.test.js` | 6 | Register success (201, password hashed in DB) / duplicate email 409 / missing fields 400 / login success 200 / wrong password 401 / unregistered email 401 |
+| `product.test.js` | 3 | List returns only active + stock > 0 / keyword search / category filter |
+| `order.test.js` | 4 | Requires login 401 / empty cart 400 / successful order 201 reduces stock and writes `Trans` + `Item` with correct total / insufficient stock 400 leaves stock unchanged |
+| `admin.test.js` | 9 | Customer blocked 403 / admin product list 200 / admin add product 201 / soft delete `is_active=0` / resume `is_active=1` / admin order list 200 / order item completion flips `Trans.status` to 1 / customer order update 403 / missing `user_id` 401 |
+| `transaction.test.js` | 3 | Requires login 401 / order history returned ordered by time DESC / `status=0` filter returns pending only |
+| **Total** | **25** | **5 suites, 25 cases** |
 # Deployment URL
 *  Local Develop URL: http://localhost:3000/pawshop
 *  Public URL:  
