@@ -4,7 +4,7 @@ INSERT INTO Users (user_id, user_name, email, password,admin) VALUES
 ('U0000001', 'Love Pet', 'lovepet1010@gmail.com', '$2b$10$Z0QPMINZEZ1YFTKMKtQQ5uDhSPD.aC5EsLJFqS8dqJwrYbRhKfL0.', 1),
 ('U0000002', 'Mary', 'marym030811@gmail.com', '$2b$10$9tL5fyWs1EoIOGZQyiMatuBQLIE9B4TEBg1ZoVpx7Zkyalx/PjxsK', 0),
 ('U0000003', 'Chris Wong', 'chriswong0826@gmail.com', '$2b$10$cRepF7toD2hFD8ZtRJ6Yx.3yuuN.VDe/G2LJ5A40bTHRrHGoju5zG', 0),
-('U0000004', 'ePet Shop', 'ePetShop@gmail.com', '$2b$10$iuE9RiuPEqg.tjHOP6ydCeH2atEC1qPp8e84MTfC0CtQ39YRikBQe', 1),
+('U0000004', 'ePet Shop', 'epetshop@gmail.com', '$2b$10$iuE9RiuPEqg.tjHOP6ydCeH2atEC1qPp8e84MTfC0CtQ39YRikBQe', 1),
 ('U0000005', 'Bot', 'bot001@gmail.com', '$2b$10$xOHtgdDZtZxK5gszBlmozefhiFv5wB/vdlhMpqUbb93j4x6cql6Ui', 0);
 
 INSERT INTO Category (category_id, category_name) VALUES
