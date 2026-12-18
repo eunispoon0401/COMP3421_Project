@@ -44,8 +44,8 @@ PawShop is a full-stack e-commerce web application built for pet owners and pet 
 ```
 # Prerequisites
 Install the following tools before setting up the project:
-*  Node.js
-*  npm
+*  Node.js v26.13.0
+*  npm v11.20.0
 *  Build Tools(for `better-sqlite3`): Python 3 and C++ complier
 # Install
 1.  **clone the repository**:
