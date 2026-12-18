@@ -24,12 +24,12 @@ if (isTest) {
     const dbName = "database.db";
     const dbPath = path.join(__dirname, "../database", dbName);
 
-    const newDatabse = !fs.existsSync(dbPath);
+    const newDatabase = !fs.existsSync(dbPath);
 
     db = new Database(dbPath);
     db.pragma("foreign_keys = ON");
 
-    if (newDatabse) {
+    if (newDatabase) {
         console.log("Initializing database...");
         try {
             const schemaContent = fs.readFileSync(schemaPath, "utf8");

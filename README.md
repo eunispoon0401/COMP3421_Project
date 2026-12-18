@@ -58,8 +58,8 @@ Install the following tools before setting up the project:
     npm install
     ```
 # Environment Variables
-By default, the router runs on port 3000, and connect directly with local SQLite database file (`source/server/database.db`)<br>
-If you configure a `.env` file in the server directory, use the following variables:
+This version uses hardcoded defaults: the server listens on port `3000` and connects to `source/database/database.db`. The `.env.example` file is provided as a placeholder for future configuration and is **not loaded at runtime**.
+Planned variables:
 ```env
 PORT=3000
 DB_PATH=./database.db

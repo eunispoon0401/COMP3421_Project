@@ -24,7 +24,7 @@ function auth(req, res, next) {
     return res.status(401).json({ error: 'Must be logged in' });
   }
   try {
-    const user = db.prepare('SELECT * FROM Users WHERE user_id = ?').get(user_id);
+    const user = db.prepare('SELECT user_id, user_name, email, admin FROM Users WHERE user_id = ?').get(user_id);
     if (!user) {
       return res.status(401).json({ error: 'Invalid user' });
     }
@@ -58,7 +58,9 @@ router.post('/auth/login', async (req, res) => {
   if (!email || !password) return res.status(400).json({ error: 'Missing fields' });
 
   try {
-    const user = db.prepare('SELECT * FROM Users WHERE email = ?').get(email);
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    const user = db.prepare('SELECT * FROM Users WHERE email = ?').get(normalizedEmail);
+
     if (!user) return res.status(401).json({ error: 'Invalid email' });
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -263,7 +265,7 @@ router.post('/orders', auth, (req, res) => {
   const { items } = req.body;
 
   if (!items || !Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({ error: 'Cart is empty / invaild format' })
+    return res.status(400).json({ error: 'Cart is empty / invalid format' })
   }
 
   try {
@@ -285,7 +287,7 @@ router.post('/orders', auth, (req, res) => {
         const { product_id, quantity } = item
 
         if (!product_id || !Number.isInteger(quantity) || quantity <= 0) {
-          throw new Error(`Invaild product / quantity for item: ${product_id}`);
+          throw new Error(`Invalid product / quantity for item: ${product_id}`);
         }
 
         const product = db.prepare('SELECT * FROM Product WHERE product_id = ?').get(product_id);
@@ -512,6 +514,16 @@ router.post('/admin/orders/update', adminAuth, (req, res) => {
     }
 
     if (product_id) {
+      const owned = db.prepare(`
+        SELECT 1 FROM Item i
+        JOIN Product p ON i.product_id = p.product_id
+        WHERE i.trans_id = ? AND i.product_id = ? AND p.supplier_id = ?
+      `).get(trans_id, product_id, supplier_id);
+
+      if (!owned) {
+        return res.status(403).json({ error: 'Product not owned by supplier' });
+      }
+
       db.prepare('UPDATE Item SET status = ?, finish_date = CURRENT_TIMESTAMP WHERE trans_id = ? AND product_id = ?')
         .run(status, trans_id, product_id);
     } else {
