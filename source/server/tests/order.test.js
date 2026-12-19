@@ -70,4 +70,19 @@ describe('Orders API', () => {
         assert.strictEqual(p1.stock, 10); // stock unchanged
     });
 
+     it('POST /pawshop/api/orders non-existent product: 404 and unchange stock', async () => {
+        const res = await request(app)
+            .post('/pawshop/api/orders')
+            .send({
+                user_id: 'U0000002',
+                items: [{ product_id: 'P9999999', quantity: 1 }]
+            });
+
+        assert.strictEqual(res.status, 404);
+
+        // transaction rolled back, stock unchanged
+        const p1 = db.prepare('SELECT stock FROM Product WHERE product_id = ?').get('P0000001');
+        assert.strictEqual(p1.stock, 10);
+    });
+
 });

@@ -46,6 +46,13 @@ function adminAuth(req, res, next) {
   });
 }
 
+//custom error carrying an HTTP status code
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
 
 // test server
 router.get('/test', (req, res) => {
@@ -287,19 +294,19 @@ router.post('/orders', auth, (req, res) => {
         const { product_id, quantity } = item
 
         if (!product_id || !Number.isInteger(quantity) || quantity <= 0) {
-          throw new Error(`Invalid product / quantity for item: ${product_id}`);
+          throw new HttpError(400, `Invalid product / quantity for item: ${product_id}`);
         }
 
         const product = db.prepare('SELECT * FROM Product WHERE product_id = ?').get(product_id);
 
         if (!product) {
-          throw new Error(`Product ${product_id} not found`);
+          throw new HttpError(404, `Product ${product_id} not found`);
         }
         if (product.is_active === 0) {
-          throw new Error(`Product ${product.product_name} is not available`);
+          throw new HttpError(400, `Product ${product.product_name} is not available`);
         }
         if (product.stock < quantity) {
-          throw new Error(`Out of stock for ${product.product_name}`);
+          throw new HttpError(400, `Out of stock for ${product.product_name}`);
         }
         
         total_price += product.price * quantity;
@@ -330,7 +337,7 @@ router.post('/orders', auth, (req, res) => {
     });
   } catch(error) {
     console.error('Checkout Error:', error.message);
-    res.status(400).json({ error: error.message });
+    res.status(error.status || 400).json({ error: error.message });
   }
 });
 
