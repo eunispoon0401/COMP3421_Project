@@ -58,12 +58,16 @@ Install the following tools before setting up the project:
     npm install
     ```
 # Environment Variables
-This version uses hardcoded defaults: the server listens on port `3000` and connects to `source/database/database.db`. The `.env.example` file is provided as a placeholder for future configuration and is **not loaded at runtime**.
-Planned variables:
+By default the server listens on port `3000` and connects to `source/database/database.db`. Both can be overridden by creating a `.env` file in `source/server/` (see `.env.example`):
 ```env
 PORT=3000
-DB_PATH=./database.db
+DB_PATH=../database/database.db
 ```
+- `PORT`: port the Express server listens on (default `3000`).
+- `DB_PATH`: path to the SQLite database file, resolved relative to `source/server/` (default `../database/database.db`).
+If no .env file is present, the defaults above are used and the server still starts normally.
+
+
 # Database setup
 PawShop uses SQLite (`better-sqlite3`) with five core tables:
 * `Users` (`user_id`, `user_name`, `email`, `password`, `admin`)

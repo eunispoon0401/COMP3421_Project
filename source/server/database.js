@@ -1,3 +1,4 @@
+require('dotenv').config();
 const Database = require("better-sqlite3");
 const fs = require("fs");
 const path = require("path");
@@ -21,8 +22,8 @@ if (isTest) {
 
 } else {
 
-    const dbName = "database.db";
-    const dbPath = path.join(__dirname, "../database", dbName);
+    const dbName = process.env.DB_PATH || "../database/database.db";
+    const dbPath = path.resolve(__dirname, dbName);
 
     const newDatabase = !fs.existsSync(dbPath);
 
