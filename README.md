@@ -131,7 +131,7 @@ A full pass means all 26 test cases across 5 suites (Auth, Products, Orders, Adm
 | :--- | :---: | :--- |
 | `auth.test.js` | 6 | Register success (201, password hashed in DB) / duplicate email 409 / missing fields 400 / login success 200 / wrong password 401 / unregistered email 401 |
 | `product.test.js` | 3 | List returns only active + stock > 0 / keyword search / category filter |
-| `order.test.js` | 4 | Requires login 401 / empty cart 400 / successful order 201 reduces stock and writes `Trans` + `Item` with correct total / insufficient stock 400 leaves stock unchanged / non-existent product 404 leaves stock unchanged |
+| `order.test.js` | 5 | Requires login 401 / empty cart 400 / successful order 201 reduces stock and writes `Trans` + `Item` with correct total / insufficient stock 400 leaves stock unchanged / non-existent product 404 leaves stock unchanged |
 | `admin.test.js` | 9 | Customer blocked 403 / admin product list 200 / admin add product 201 / soft delete `is_active=0` / resume `is_active=1` / admin order list 200 / order item completion flips `Trans.status` to 1 / customer order update 403 / missing `user_id` 401 |
 | `transaction.test.js` | 3 | Requires login 401 / order history returned ordered by time DESC / `status=0` filter returns pending only |
 | **Total** | **26** | **5 suites, 26 cases** |
