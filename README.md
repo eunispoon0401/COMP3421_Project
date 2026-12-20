@@ -103,7 +103,7 @@ The pre-seeded database includes the following accounts (all passwords are store
 | **Customer** | `U0000003` | Chris Wong | `chriswong0826@gmail.com` | *(See user_record.txt / register new)* |
 | **Customer** | `U0000005` | Bot | `bot001@gmail.com` | *(See user_record.txt / register new)* |
 | **Admin / Supplier** | `U0000001` | Love Pet | `lovepet1010@gmail.com` | *(See user_record.txt / register new)* |
-| **Admin / Supplier** | `U0000004` | Pet Shop | `ePetShop@gmail.com` | *(See user_record.txt / register new)* |
+| **Admin / Supplier** | `U0000004` | Pet Shop | `epetshop@gmail.com` | *(See user_record.txt / register new)* |
 
 > **Tip:** You can also create a new **Customer** or **Admin** account anytime using the **Sign up** modal on the website, which immediately hashes your password and stores the account in `Users`.
 # Run Tests
