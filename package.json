@@ -1,0 +1,9 @@
+{
+  "name": "comp3421-project",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix source/server ci",
+    "start": "npm --prefix source/server start"
+  }
+}
