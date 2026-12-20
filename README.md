@@ -149,7 +149,8 @@ A full pass means all 26 test cases across 5 suites (Auth, Products, Orders, Adm
 8.	**Public sign-up allows admin role**: The registration form lets any user choose the Admin role without verification. In production, admin accounts should be provisioned separately.
 9.	**No account closure for users**: Users cannot close an account once registered. 
 10.	**No password reset/email verification**: Users cannot recover forgotten passwords, and emails are not verified on registration.
-11.	**Price stored as REAL**: All prices are store as REAL because no currency data type in SQLite. One-decimal CHECK + toFixed(1) normalisation are used rather than integer cents.
-12.	**Limitation on Public URL**: Public URL is deployed on Render’s free Web Service tier, services will spin down after 15 minutes of inactivity and require around one minute to cold-start. The free filesystem is ephemeral, so runtime writes reset to the seeded database after a restart or redeploy. Seeded accounts and products remain available for demonstration.
+11.	**No password strength policy**: Password validation only check for non-empty input. Minimum length and complexity requirements are not enforced. 
+12.	**Price stored as REAL**: All prices are store as REAL because no currency data type in SQLite. One-decimal CHECK + toFixed(1) normalisation are used rather than integer cents.
+13.	**Limitation on Public URL**: Public URL is deployed on Render’s free Web Service tier, services will spin down after 15 minutes of inactivity and require around one minute to cold-start. The free filesystem is ephemeral, so runtime writes reset to the seeded database after a restart or redeploy. Seeded accounts and products remain available for demonstration.
 
 
