@@ -137,10 +137,19 @@ A full pass means all 26 test cases across 5 suites (Auth, Products, Orders, Adm
 | **Total** | **26** | **5 suites, 26 cases** |
 # Deployment URL
 *  Local Develop URL: http://localhost:3000/pawshop
-*  Public URL:  
+*  Public URL: https://comp3421-project-3gdr.onrender.com/pawshop
 # Known limitations
-1.  **Client-Side Session Storage (`localStorage`)**: User session state (`currentUser`) and shopping cart items are stored in browser `localStorage` rather than HTTP-only cookies or JWTs. Clearing browser storage logs the user out, and API requests authenticate via the submitted `user_id`.
-2.  **External Image URLs**: Product images rely on external URLs rather than local file uploads; broken or empty links fall back to a default placeholder image.
-3.  **Simulated Checkout**: Clicking **Checkout** validates stock and creates a transaction record directly in SQLite without integrating a third-party payment gateway.
+1.	**Client-Side Session Storage (localStorage)**: User session state (currentUser) and shopping cart items are stored in browser localStorage rather than HTTP-only cookies or JWTs. Clearing browser storage logs the user out, and API requests authenticate via the submitted user_id. Cart is also cleared. 
+2.	**External Image URLs**: Product images rely on external URLs rather than local file uploads; broken or empty links fall back to a default placeholder image.
+3.	**Simulated Checkout**: Clicking Checkout validates stock and creates a transaction record directly in SQLite without integrating a third-party payment gateway.
+4.	**Partially Simplified Error Codes**: Non-existent product will return 404, but insufficient stock, inactive products and malformed input return 400 rather than 409. Response shapes also differ across endpoints (`{user}` for `auth`, `{data}` for orders/admin, bare array for products).
+5.	**Concurrency and multi-user writes**: `genId` generates next ID from max+1. Under concurrent writes two requests could compute same ID. This does not occur in single-user demo usage. In this configuration, SQLite handle writes concurrently. The system assumes low-concurrency demo usage and has not been stress-tested for simultaneous multi-user checkout.
+6.	**Desktop-only admin pages**: Below 1024 px admin pages show a "Desktop Required" message instead of a responsive layout. 
+7.	**No order cancellation or refund**: Trans.status only moves Pending (0) -> Completed (1). Stock is not restored after placement.
+8.	**Public sign-up allows admin role**: The registration form lets any user choose the Admin role without verification. In production, admin accounts should be provisioned separately.
+9.	**No account closure for users**: Users cannot close an account once registered. 
+10.	**No password reset/email verification**: Users cannot recover forgotten passwords, and emails are not verified on registration.
+11.	**Price stored as REAL**: All prices are store as REAL because no currency data type in SQLite. One-decimal CHECK + toFixed(1) normalisation are used rather than integer cents.
+12.	**Limitation on Public URL**: Public URL is deployed on Render’s free Web Service tier, services will spin down after 15 minutes of inactivity and require around one minute to cold-start. The free filesystem is ephemeral, so runtime writes reset to the seeded database after a restart or redeploy. Seeded accounts and products remain available for demonstration.
 
 
