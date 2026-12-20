@@ -20,7 +20,6 @@ PawShop is a full-stack e-commerce web application built for pet owners and pet 
 │   │   ├── html/           # Frontend pages (home.html, products.html, about.html, cart.html, transaction.html, profile.html, admin.html, order_manage.html)
 │   │   └── js/             # Client-side logic (login.js, home.js, products.js, cart.js, transaction.js, profile.js, admin.js, order_manage.js)
 │   ├── database/
-│   │   ├── database.db     # SQLite database file
 │   │   ├── schema.sql
 │   │   ├── seed.sql
 │   └── server/
@@ -102,6 +101,7 @@ The pre-seeded database includes the following accounts (all passwords are store
 | :--- | :--- | :--- | :--- | :--- |
 | **Customer** | `U0000002` | Mary | `marym030811@gmail.com` | *(See user_record.txt / register new)* |
 | **Customer** | `U0000003` | Chris Wong | `chriswong0826@gmail.com` | *(See user_record.txt / register new)* |
+| **Customer** | `U0000005` | Bot | `bot001@gmail.com` | *(See user_record.txt / register new)* |
 | **Admin / Supplier** | `U0000001` | Love Pet | `lovepet1010@gmail.com` | *(See user_record.txt / register new)* |
 | **Admin / Supplier** | `U0000004` | Pet Shop | `ePetShop@gmail.com` | *(See user_record.txt / register new)* |
 
@@ -139,13 +139,13 @@ A full pass means all 26 test cases across 5 suites (Auth, Products, Orders, Adm
 *  Local Develop URL: http://localhost:3000/pawshop
 *  Public URL: https://comp3421-project-3gdr.onrender.com/pawshop
 # Known limitations
-1.	**Client-Side Session Storage (localStorage)**: User session state (currentUser) and shopping cart items are stored in browser localStorage rather than HTTP-only cookies or JWTs. Clearing browser storage logs the user out, and API requests authenticate via the submitted user_id. Cart is also cleared. 
-2.	**External Image URLs**: Product images rely on external URLs rather than local file uploads; broken or empty links fall back to a default placeholder image.
-3.	**Simulated Checkout**: Clicking Checkout validates stock and creates a transaction record directly in SQLite without integrating a third-party payment gateway.
-4.	**Partially Simplified Error Codes**: Non-existent product will return 404, but insufficient stock, inactive products and malformed input return 400 rather than 409. Response shapes also differ across endpoints (`{user}` for `auth`, `{data}` for orders/admin, bare array for products).
+1.  **Client-Side Session Storage (`localStorage`)**: User session state (`currentUser`) and shopping cart items are stored in browser `localStorage` rather than HTTP-only cookies or JWTs. Clearing browser storage logs the user out, and API requests authenticate via the submitted `user_id`.
+2.  **External Image URLs**: Product images rely on external URLs rather than local file uploads; broken or empty links fall back to a default placeholder image.
+3.  **Simulated Checkout**: Clicking **Checkout** validates stock and creates a transaction record directly in SQLite without integrating a third-party payment gateway.
+4.	**Partially Simplified Error Codes**: Non-existent product will return `404`, but insufficient stock, inactive products and malformed input return `400` rather than `409`. Response shapes also differ across endpoints (`{user}` for `auth`, `{data}` for `orders/admin`, bare array for `products`).
 5.	**Concurrency and multi-user writes**: `genId` generates next ID from max+1. Under concurrent writes two requests could compute same ID. This does not occur in single-user demo usage. In this configuration, SQLite handle writes concurrently. The system assumes low-concurrency demo usage and has not been stress-tested for simultaneous multi-user checkout.
-6.	**Desktop-only admin pages**: Below 1024 px admin pages show a "Desktop Required" message instead of a responsive layout. 
-7.	**No order cancellation or refund**: Trans.status only moves Pending (0) -> Completed (1). Stock is not restored after placement.
+6.	**Desktop-only admin pages**: Below `1024 px` admin pages show a "Desktop Required" message instead of a responsive layout. 
+7.	**No order cancellation or refund**: `Trans.status` only moves `Pending (0) -> Completed (1)`. Stock is not restored after placement.
 8.	**Public sign-up allows admin role**: The registration form lets any user choose the Admin role without verification. In production, admin accounts should be provisioned separately.
 9.	**No account closure for users**: Users cannot close an account once registered. 
 10.	**No password reset/email verification**: Users cannot recover forgotten passwords, and emails are not verified on registration.
